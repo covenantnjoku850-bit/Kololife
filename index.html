@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LifeBlocks - Real Life Block Sim</title>
+<style>
+  :root {
+    --bg: #111827;
+    --card: #1f2937;
+    --card-light: #374151;
+    --accent: #f59e0b;
+    --green: #10b981;
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --text: #f9fafb;
+    --muted: #9ca3af;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 85px;
+    overflow-x: hidden;
+  }
+
+  body.christmas {
+    background: radial-gradient(circle at top, #1e3a2f, #111827);
+  }
+
+  /* Top HUD */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(17, 24, 39, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #374151;
+    padding: 10px 12px;
+  }
+
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .brand {
+    font-weight: 900;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .day-badge {
+    background: var(--card-light);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .stat-val {
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  /* Main Container */
+  .container {
+    padding: 14px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .screen { display: none; animation: fadeIn 0.2s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.75); }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #374151;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.08s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+    margin-bottom: 8px;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.35); }
+  .btn-amber { background: var(--accent); color: #111; }
+  .btn-green { background: var(--green); }
+  .btn-blue { background: var(--blue); }
+  .btn-red { background: var(--red); }
+  .btn-gray { background: var(--card-light); }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Map Grid */
+  .map-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .place-card {
+    background: linear-gradient(145deg, #273244, #1f2937);
+    border: 2px solid #374151;
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .place-card:active { transform: scale(0.96); }
+  .place-card.highlight { border-color: var(--accent); }
+  .place-icon { font-size: 2rem; margin-bottom: 6px; }
+  .place-title { font-weight: 800; font-size: 0.92rem; }
+  .place-desc { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+  /* Village House Builder */
+  .palette {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .block-opt {
+    flex: 0 0 auto;
+    background: var(--card-light);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .block-opt.selected {
+    border-color: var(--accent);
+    background: #4b5563;
+  }
+  .block-opt span { display: block; font-size: 1.25rem; margin-bottom: 2px; }
+
+  .plot-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    background: #064e3b;
+    padding: 8px;
+    border-radius: 12px;
+    border: 3px solid #047857;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    background: #065f46;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25);
+    user-select: none;
+  }
+  .cell.filled {
+    box-shadow: 0 3px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.25);
+    animation: popIn 0.16s ease;
+  }
+
+  /* Match Box */
+  .scoreboard {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .score-text {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+  .log-box {
+    background: #111827;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.82rem;
+    color: #e5e7eb;
+    min-height: 54px;
+    margin-bottom: 10px;
+    border: 1px solid #374151;
+    line-height: 1.4;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #10b981;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    z-index: 50;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(17, 24, 39, 0.98);
+    border-top: 2px solid #374151;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px 10px;
+    z-index: 20;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .nav-btn .ico { font-size: 1.25rem; }
+  .nav-btn.active { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- Top HUD -->
+<div class="hud">
+  <div class="hud-top">
+    <div class="brand">🧱 LIFEBLOCKS <span id="xmas-tag" style="display:none;font-size:0.75rem;">🎄</span></div>
+    <div class="day-badge">
+      <span id="day-name">Mon</span>
+      <span id="location-flag">🇳🇬</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label">Cash</div>
+      <div class="stat-val" id="money-val">₦50,000</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Energy</div>
+      <div class="stat-val" id="energy-val">100%</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Mood</div>
+      <div class="stat-val" id="mood-val">85%</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Home</div>
+      <div class="stat-val" id="blocks-val">0 blk</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 1. WORLD MAP -->
+  <div id="screen-map" class="screen active">
+    <div class="card">
+      <h2>🌍 Life Map (<span id="country-name">Nigeria</span>)</h2>
+      <p class="sub" id="greeting-text">Choose where to go today. Work during the week, watch football on Saturday, attend Church on Sunday, and build your village mansion.</p>
+
+      <div class="map-grid">
+        <div class="place-card" onclick="go('village')">
+          <div class="place-icon">🏡</div>
+          <div class="place-title">Village House</div>
+          <div class="place-desc">Build & snap blocks</div>
+        </div>
+        <div class="place-card" onclick="go('stadium')">
+          <div class="place-icon">🏟️</div>
+          <div class="place-title">Stadium</div>
+          <div class="place-desc">Watch & play football</div>
+        </div>
+        <div class="place-card" id="church-card" onclick="go('church')">
+          <div class="place-icon">⛪</div>
+          <div class="place-title">Church</div>
+          <div class="place-desc">Sunday service bonus</div>
+        </div>
+        <div class="place-card" onclick="go('hotel')">
+          <div class="place-icon">🏨</div>
+          <div class="place-title">Hotel & Hustle</div>
+          <div class="place-desc">Lodge, rest & work</div>
+        </div>
+        <div class="place-card" onclick="go('airport')">
+          <div class="place-icon">✈️</div>
+          <div class="place-title">Airport</div>
+          <div class="place-desc">Fly abroad</div>
+        </div>
+        <div class="place-card" onclick="nextDay()">
+          <div class="place-icon">⏭️</div>
+          <div class="place-title">Next Day</div>
+          <div class="place-desc">Advance the week</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="toggleChristmas()" id="xmas-btn">🎄 Christmas Mode</button>
+        <button class="btn btn-gray" onclick="resetGame()">🔄 Reset Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. VILLAGE HOUSE BUILDER -->
+  <div id="screen-village" class="screen">
+    <div class="card">
+      <h2>🏡 Village Plot Builder</h2>
+      <p class="sub">Pick a block below and tap any tile to build your house. Tap an existing block with <b>Demolish</b> to clear it.</p>
+
+      <div class="palette" id="palette"></div>
+      <div class="plot-grid" id="plot-grid"></div>
+    </div>
+    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
+  </div>
+
+  <!-- 3. STADIUM -->
+  <div id="screen-stadium" class="screen">
+    <div class="card">
+      <h2>🏟️ Football Stadium</h2>
+      <p class="sub">Watch a live simulated match or take a quick penalty kick to win cash!</p>
+
+      <div class="scoreboard">
+        <div style="font-size:0.75rem;color:#9ca3af;margin-bottom:4px;" id="match-status">KICKOFF READY</div>
+        <div class="score-text" id="match-score">HOME 0 - 0 AWAY</div>
+      </div>
+
+      <div class="log-box" id="match-log">Buy a ticket to watch a match or step up to the penalty spot.</div>
+
+      <button class="btn btn-blue" onclick="watchMatch()">🎟️ Watch Live Match (-₦2,000)</button>
+      <button class="btn btn-amber" onclick="playPenalty()">⚽ Play Penalty Mini-Game (Win ₦15k)</button>
+    </div>
+    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
+  </div>
+
+  <!-- 4. CHURCH -->
+  <div id="screen-church" class="screen">
+    <div class="card">
+      <h2>⛪ Community Church</h2>
+      <p class="sub" id="church-sub">Attend Sunday service for a full Mood boost & weekly Blessing bonus!</p>
+      <div class="log-box" id="church-log">Welcome! Peace be with you.</div>
+      <button class="btn btn-green" onclick="attendService()">🙏 Attend Service (+Mood & Blessing)</button>
+      <button class="btn btn-amber" onclick="giveOffering()">💛 Give Offering (-₦2,000, +Luck)</button>
+    </div>
+    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
+  </div>
+
+  <!-- 5. HOTEL & HUSTLE -->
+  <div id="screen-hotel" class="screen">
+    <div class="card">
+      <h2>💼 Work & Hotel Lodge</h2>
+      <p class="sub">Hustle to earn money in <b id="work-country">Nigeria</b> (higher pay abroad!), then lodge at a hotel to recharge.</p>
+      <button class="btn btn-green" onclick="doWork()">💻 Do a Gig / Work (-25 Energy)</button>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="bookHotel('std')">🛏️ Standard Lodge<br><small>₦5,000 (+50 Energy)</small></button>
+        <button class="btn btn-amber" onclick="bookHotel('vip')">👑 5-Star Suite<br><small>₦20,000 (+Full & Mood)</small></button>
+      </div>
+    </div>
+    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
+  </div>
+
+  <!-- 6. AIRPORT -->
+  <div id="screen-airport" class="screen">
+    <div class="card">
+      <h2>✈️ International Airport</h2>
+      <p class="sub">Get your passport and fly abroad to unlock higher-paying jobs and explore the world.</p>
+      <div class="log-box" id="airport-log">Status: Passport required for international flights.</div>
+      <button class="btn btn-amber" id="passport-btn" onclick="buyPassport()">📘 Apply for Passport (₦35,000)</button>
+
+      <div id="flight-list" style="display:none;margin-top:8px;">
+        <button class="btn btn-blue" onclick="flyTo('Nigeria','🇳🇬',0,1)">🇳🇬 Return Home (Nigeria - 1x Pay)</button>
+        <button class="btn btn-blue" onclick="flyTo('London','🇬🇧',45000,2.5)">🇬🇧 Fly to London (₦45k - 2.5x Pay)</button>
+        <button class="btn btn-blue" onclick="flyTo('Dubai','🇦🇪',60000,3)">🇦🇪 Fly to Dubai (₦60k - 3x Pay)</button>
+        <button class="btn btn-blue" onclick="flyTo('Jakarta','🇮🇩',50000,2.2)">🇮🇩 Fly to Jakarta (₦50k - 2.2x Pay)</button>
+      </div>
+    </div>
+    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
+  </div>
+
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <button class="nav-btn active" data-screen="map" onclick="go('map')"><span class="ico">🗺️</span>Map</button>
+  <button class="nav-btn" data-screen="village" onclick="go('village')"><span class="ico">🏡</span>Village</button>
+  <button class="nav-btn" data-screen="stadium" onclick="go('stadium')"><span class="ico">⚽</span>Stadium</button>
+  <button class="nav-btn" data-screen="hotel" onclick="go('hotel')"><span class="ico">🏨</span>Hotel</button>
+  <button class="nav-btn" data-screen="airport" onclick="go('airport')"><span class="ico">✈️</span>Travel</button>
+</div>
+
+<script>
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const BLOCKS = [
+    { id: "brick", icon: "🧱", name: "Brick", cost: 1500, bg: "#b45309" },
+    { id: "roof", icon: "🔺", name: "Roof", cost: 2500, bg: "#991b1b" },
+    { id: "door", icon: "🚪", name: "Door", cost: 2000, bg: "#78350f" },
+    { id: "win", icon: "🪟", name: "Window", cost: 1800, bg: "#0284c7" },
+    { id: "solar", icon: "☀️", name: "Solar", cost: 5000, bg: "#1d4ed8" },
+    { id: "tree", icon: "🌴", name: "Tree", cost: 1000, bg: "#15803d" },
+    { id: "xmas", icon: "🎄", name: "Xmas", cost: 3000, bg: "#166534" },
+    { id: "del", icon: "🧹", name: "Clear", cost: 0, bg: "#4b5563" }
+  ];
+
+  let defaultState = {
+    money: 50000,
+    energy: 100,
+    mood: 85,
+    dayIdx: 0,
+    country: "Nigeria",
+    flag: "🇳🇬",
+    payMult: 1,
+    hasPassport: false,
+    christmas: false,
+    blessed: false,
+    plot: Array(48).fill(null) // 8x6 grid
+  };
+
+  let state = JSON.parse(localStorage.getItem("lifeblocks_v1")) || defaultState;
+  let selectedBlock = "brick";
+
+  // Crisp Web Audio click sound
+  function playClick(freq = 520) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.09);
+    } catch (e) {}
+  }
+
+  function save() {
+    localStorage.setItem("lifeblocks_v1", JSON.stringify(state));
+  }
+
+  function toast(msg, color = "#10b981") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.background = color;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 2100);
+  }
+
+  function go(screen) {
+    playClick(420);
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById("screen-" + screen).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.screen === screen);
+    });
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById("money-val").textContent = "₦" + state.money.toLocaleString();
+    document.getElementById("energy-val").textContent = state.energy + "%";
+    document.getElementById("mood-val").textContent = state.mood + "%";
+    const builtCount = state.plot.filter(Boolean).length;
+    document.getElementById("blocks-val").textContent = builtCount + " blk";
+
+    const day = DAYS[state.dayIdx];
+    document.getElementById("day-name").textContent = day;
+    document.getElementById("location-flag").textContent = state.flag;
+    document.getElementById("country-name").textContent = state.country;
+    document.getElementById("work-country").textContent = state.country;
+
+    // Highlight Church on Sunday
+    document.getElementById("church-card").classList.toggle("highlight", day === "Sun");
+    document.getElementById("church-sub").textContent = day === "Sun"
+      ? "🎉 It's Sunday! Attend service today for a HUGE Mood + Blessing bonus!"
+      : "Come back on Sunday for the special bonus, or pray anytime.";
+
+    // Christmas theme
+    document.body.classList.toggle("christmas", state.christmas);
+    document.getElementById("xmas-tag").style.display = state.christmas ? "inline" : "none";
+    document.getElementById("xmas-btn").textContent = state.christmas ? "🎄 Xmas ON" : "🎄 Christmas Mode";
+
+    // Passport / Flights
+    if (state.hasPassport) {
+      document.getElementById("passport-btn").style.display = "none";
+      document.getElementById("flight-list").style.display = "block";
+      document.getElementById("airport-log").textContent = `Passport Active ✅ | Currently in ${state.flag} ${state.country}`;
+    } else {
+      document.getElementById("passport-btn").style.display = "block";
+      document.getElementById("flight-list").style.display = "none";
+    }
+    save();
+  }
+
+  function renderPalette() {
+    const el = document.getElementById("palette");
+    el.innerHTML = "";
+    BLOCKS.forEach(b => {
+      const div = document.createElement("div");
+      div.className = "block-opt" + (selectedBlock === b.id ? " selected" : "");
+      div.innerHTML = `<span>${b.icon}</span>${b.name}<br><small>${b.cost ? "₦" + (b.cost/1000) + "k" : "Free"}</small>`;
+      div.onclick = () => {
+        selectedBlock = b.id;
+        playClick(600);
+        renderPalette();
+      };
+      el.appendChild(div);
+    });
+  }
+
+  function renderPlot() {
+    const grid = document.getElementById("plot-grid");
+    grid.innerHTML = "";
+    state.plot.forEach((cellId, idx) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      if (cellId) {
+        const b = BLOCKS.find(x => x.id === cellId);
+        if (b) {
+          cell.textContent = b.icon;
+          cell.style.background = b.bg;
+          cell.classList.add("filled");
+        }
+      }
+      cell.onclick = () => placeBlock(idx);
+      grid.appendChild(cell);
+    });
+  }
+
+  function placeBlock(idx) {
+    if (selectedBlock === "del") {
+      if (state.plot[idx]) {
+        state.plot[idx] = null;
+        playClick(260);
+        renderPlot();
+        updateUI();
+      }
+      return;
+    }
+    const b = BLOCKS.find(x => x.id === selectedBlock);
+    if (state.money < b.cost) {
+      toast("Not enough cash! Hustle at Hotel/Work.", "#ef4444");
+      return;
+    }
+    state.money -= b.cost;
+    state.plot[idx] = b.id;
+    state.mood = Math.min(100, state.mood + 1);
+    playClick(740);
+    renderPlot();
+    updateUI();
+  }
+
+  function nextDay() {
+    state.dayIdx = (state.dayIdx + 1) % 7;
+    state.energy = Math.min(100, state.energy + 30);
+    playClick(500);
+    const d = DAYS[state.dayIdx];
+    toast(d === "Sun" ? "☀️ Happy Sunday! Visit Church!" : `📅 Now it's ${d}`);
+    updateUI();
+  }
+
+  function toggleChristmas() {
+    state.christmas = !state.christmas;
+    playClick(820);
+    if (state.christmas) {
+      state.money += 10000;
+      toast("🎄 Merry Christmas! +₦10,000 holiday gift!");
+    }
+    updateUI();
+  }
+
+  function watchMatch() {
+    if (state.money < 2000) return toast("Need ₦2,000 for ticket!", "#ef4444");
+    state.money -= 2000;
+    const h = Math.floor(Math.random() * 4);
+    const a = Math.floor(Math.random() * 4);
+    document.getElementById("match-status").textContent = "FULL TIME";
+    document.getElementById("match-score").textContent = `HOME ${h} - ${a} AWAY`;
+    const moods = ["What a thriller! Fans are singing!", "Last-minute winner! Amazing atmosphere!", "Tight tactical battle at the stadium."];
+    document.getElementById("match-log").textContent = moods[Math.floor(Math.random() * moods.length)];
+    state.mood = Math.min(100, state.mood + 15);
+    playClick(650);
+    toast("⚽ Great match! +15% Mood");
+    updateUI();
+  }
+
+  function playPenalty() {
+    if (state.energy < 10) return toast("Too tired! Lodge at the Hotel.", "#ef4444");
+    state.energy -= 10;
+    const scored = Math.random() > 0.4;
+    if (scored) {
+      state.money += 15000;
+      state.mood = Math.min(100, state.mood + 12);
+      document.getElementById("match-log").textContent = "GOAL!! Top corner! You won ₦15,000 prize money!";
+      playClick(900);
+      toast("⚽ GOAL! +₦15,000");
+    } else {
+      document.getElementById("match-log").textContent = "SAVED! The keeper guessed the right way. Try again!";
+      playClick(200);
+      toast("Keeper saved it! Try again", "#ef4444");
+    }
+    updateUI();
+  }
+
+  function attendService() {
+    const isSun = DAYS[state.dayIdx] === "Sun";
+    state.mood = Math.min(100, state.mood + (isSun ? 30 : 12));
+    state.blessed = true;
+    playClick(620);
+    document.getElementById("church-log").textContent = isSun
+      ? "Sunday Service was uplifting! You received a Weekly Blessing (+extra gig luck)."
+      : "You attended midweek prayers and feel refreshed.";
+    toast(isSun ? "🙏 Sunday Blessing Activated!" : "🙏 Feeling peaceful!");
+    updateUI();
+  }
+
+  function giveOffering() {
+    if (state.money < 2000) return toast("Need ₦2,000!", "#ef4444");
+    state.money -= 2000;
+    state.mood = 100;
+    state.blessed = true;
+    playClick(700);
+    document.getElementById("church-log").textContent = "Thank you for your generous offering. Your mood is now 100%!";
+    toast("💛 Offering given! Mood 100%");
+    updateUI();
+  }
+
+  function doWork() {
+    if (state.energy < 25) return toast("Low energy! Book a Hotel room.", "#ef4444");
+    state.energy -= 25;
+    let base = 8000 + Math.floor(Math.random() * 5000);
+    if (state.blessed) base = Math.round(base * 1.25);
+    const earned = Math.round(base * state.payMult);
+    state.money += earned;
+    playClick(680);
+    toast(`💼 Earned ₦${earned.toLocaleString()} in ${state.country}!`);
+    updateUI();
+  }
+
+  function bookHotel(tier) {
+    const cost = tier === "vip" ? 20000 : 5000;
+    if (state.money < cost) return toast("Not enough cash for this room!", "#ef4444");
+    state.money -= cost;
+    if (tier === "vip") {
+      state.energy = 100;
+      state.mood = 100;
+      toast("👑 5-Star Suite! Energy & Mood 100%");
+    } else {
+      state.energy = Math.min(100, state.energy + 50);
+      state.mood = Math.min(100, state.mood + 10);
+      toast("🛏️ Good rest! +50% Energy");
+    }
+    playClick(580);
+    updateUI();
+  }
+
+  function buyPassport() {
+    if (state.money < 35000) return toast("Need ₦35,000 for Passport!", "#ef4444");
+    state.money -= 35000;
+    state.hasPassport = true;
+    playClick(880);
+    toast("📘 Passport Approved! Flights unlocked!");
+    updateUI();
+  }
+
+  function flyTo(country, flag, cost, mult) {
+    if (state.country === country) return toast("You are already here!", "#f59e0b");
+    if (state.money < cost) return toast("Need more cash for flight!", "#ef4444");
+    state.money -= cost;
+    state.country = country;
+    state.flag = flag;
+    state.payMult = mult;
+    state.mood = Math.min(100, state.mood + 20);
+    playClick(760);
+    toast(`✈️ Landed in ${flag} ${country}! (${mult}x pay)`);
+    updateUI();
+  }
+
+  function resetGame() {
+    localStorage.removeItem("lifeblocks_v1");
+    state = JSON.parse(JSON.stringify(defaultState));
+    renderPlot();
+    updateUI();
+    toast("Game reset!", "#f59e0b");
+  }
+
+  renderPalette();
+  renderPlot();
+  updateUI();
+</script>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyDLd12CHVCaoOWb3EdRT1bJotXb6Y7-37Q",
+    authDomain: "efootball-world-cup.firebaseapp.com",
+    databaseURL: "https://efootball-world-cup-default-rtdb.firebaseio.com",
+    projectId: "efootball-world-cup",
+    storageBucket: "efootball-world-cup.firebasestorage.app",
+    messagingSenderId: "860479811036",
+    appId: "1:860479811036:web:e3c10e508048580363f319",
+    measurementId: "G-E63DJQTZFB"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+</body>
+</html>
