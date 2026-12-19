@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LifeWorld 3D - Real Life Simulator</title>
+<title>KoloLife 3D - Real Life Simulator</title>
 <style>
   * {
     box-sizing: border-box;
@@ -275,6 +275,18 @@
     margin-bottom: 8px;
     color: #0f172a;
   }
+  .swatch-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 3px solid #cbd5e1;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -284,7 +296,7 @@
 <!-- Top HUD -->
 <div class="hud">
   <div class="hud-row">
-    <div class="pill brand">LIFEWORLD 3D</div>
+    <div class="pill brand">KOLOLIFE</div>
     <div class="pill" id="loc-pill">🇳🇬 City • Mon</div>
   </div>
   <div class="stats-bar">
@@ -334,7 +346,7 @@
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const HOUSES = [
     { id: 0, name: "Starter Bungalow", price: 0, desc: "Cozy 1-floor bungalow with a clean yard." },
-    { id: 1, name: "Modern Duplex", price: 150000, desc: "2-story duplex with balcony and spacious driveway." },
+    { id: 1, name: "Modern Duplex", price: 150000, desc: "2-story duplex with balcony and attached garage pad." },
     { id: 2, name: "Luxury Mansion", price: 450000, desc: "Grand white mansion, pool, and executive garage." }
   ];
   const CARS = [
@@ -344,11 +356,11 @@
     { id: "sports", name: "Red Sports Car", price: 380000, color: 0xdc2626, speed: 0.62 }
   ];
   const LOCATIONS = {
-    City:    { flag: "🇳🇬", mult: 1.0, sky: 0x7dd3fc, ground: 0x4ade80, cost: 0 },
-    Village: { flag: "🏡", mult: 0.7, sky: 0xbae6fd, ground: 0x22c55e, cost: 5000 },
-    London:  { flag: "🇬🇧", mult: 2.5, sky: 0x94a3b8, ground: 0x4b9e6e, cost: 45000 },
-    Dubai:   { flag: "🇦🇪", mult: 3.0, sky: 0xfde68a, ground: 0xe6c387, cost: 60000 },
-    Jakarta: { flag: "🇮🇩", mult: 2.2, sky: 0x67e8f9, ground: 0x34d399, cost: 50000 }
+    City:    { flag: "🇳🇬", mult: 1.0, sky: 0x7dd3fc, ground: 0x4ade80, road: 0x334155, cost: 0 },
+    Village: { flag: "🏡", mult: 0.7, sky: 0xbae6fd, ground: 0x22c55e, road: 0x92400e, cost: 5000 },
+    London:  { flag: "🇬🇧", mult: 2.5, sky: 0x94a3b8, ground: 0x4b9e6e, road: 0x1e293b, cost: 45000 },
+    Dubai:   { flag: "🇦🇪", mult: 3.0, sky: 0xfde68a, ground: 0xe6c387, road: 0x334155, cost: 60000 },
+    Jakarta: { flag: "🇮🇩", mult: 2.2, sky: 0x67e8f9, ground: 0x34d399, road: 0x334155, cost: 50000 }
   };
 
   let defaultState = {
@@ -360,16 +372,53 @@
     houseIdx: 0,
     carId: "none",
     hasPassport: false,
-    blessed: false
+    blessed: false,
+    shirtColor: 0x2563eb,
+    skinColor: 0x8d5524,
+    muted: false
   };
 
-  let state = JSON.parse(localStorage.getItem("lifeworld_3d_v1")) || defaultState;
+  let state = JSON.parse(localStorage.getItem("kololife_3d_v1")) || defaultState;
   let inCar = false;
   let nearbyZone = null;
   const moveInput = { up: false, down: false, left: false, right: false };
 
+  function playSfx(type = "click") {
+    if (state.muted) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const t = ctx.currentTime;
+      if (type === "win") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523, t);
+        osc.frequency.setValueAtTime(659, t + 0.08);
+        osc.frequency.setValueAtTime(784, t + 0.16);
+        gain.gain.setValueAtTime(0.09, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.start(t); osc.stop(t + 0.36);
+      } else if (type === "lose") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, t);
+        osc.frequency.linearRampToValueAtTime(110, t + 0.28);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.start(t); osc.stop(t + 0.31);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(480, t);
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        osc.start(t); osc.stop(t + 0.09);
+      }
+    } catch (e) {}
+  }
+
   function save() {
-    localStorage.setItem("lifeworld_3d_v1", JSON.stringify(state));
+    localStorage.setItem("kololife_3d_v1", JSON.stringify(state));
   }
 
   function toast(msg, color = "#0f172a") {
@@ -378,7 +427,7 @@
     t.style.background = color;
     t.style.display = "block";
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.style.display = "none", 2300);
+    window._toastTimer = setTimeout(() => t.style.display = "none", 2400);
   }
 
   function updateHUD() {
@@ -405,7 +454,6 @@
 
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
 
-  // Lighting
   const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff7ed, 1.0);
@@ -413,77 +461,63 @@
   sun.castShadow = true;
   scene.add(sun);
 
-  // Ground
   const groundMat = new THREE.MeshStandardMaterial({ color: LOCATIONS[state.loc].ground, roughness: 0.95 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Roads
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+  const roadMat = new THREE.MeshStandardMaterial({ color: LOCATIONS[state.loc].road, roughness: 0.85 });
   const roadH = new THREE.Mesh(new THREE.PlaneGeometry(120, 6.5), roadMat);
-  roadH.rotation.x = -Math.PI / 2;
-  roadH.position.y = 0.02;
-  scene.add(roadH);
+  roadH.rotation.x = -Math.PI / 2; roadH.position.y = 0.02; scene.add(roadH);
 
   const roadV = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 120), roadMat);
-  roadV.rotation.x = -Math.PI / 2;
-  roadV.position.y = 0.03;
-  scene.add(roadV);
+  roadV.rotation.x = -Math.PI / 2; roadV.position.y = 0.03; scene.add(roadV);
 
-  // Dashed lines
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
   for (let i = -50; i <= 50; i += 6) {
     const d1 = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.25), dashMat);
-    d1.rotation.x = -Math.PI / 2; d1.position.set(i, 0.04, 0);
-    scene.add(d1);
+    d1.rotation.x = -Math.PI / 2; d1.position.set(i, 0.04, 0); scene.add(d1);
     const d2 = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.5), dashMat);
-    d2.rotation.x = -Math.PI / 2; d2.position.set(0, 0.04, i);
-    scene.add(d2);
+    d2.rotation.x = -Math.PI / 2; d2.position.set(0, 0.04, i); scene.add(d2);
   }
 
-  // Stylized Human Avatar
+  // Avatar
   const avatar = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0x8d5524 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+  const skinMat = new THREE.MeshStandardMaterial({ color: state.skinColor });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: state.shirtColor });
   const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
 
   const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.42, 1.1, 12), shirtMat);
-  bodyMesh.position.y = 1.4; bodyMesh.castShadow = true;
-  avatar.add(bodyMesh);
-
+  bodyMesh.position.y = 1.4; bodyMesh.castShadow = true; avatar.add(bodyMesh);
   const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), skinMat);
-  headMesh.position.y = 2.35; headMesh.castShadow = true;
-  avatar.add(headMesh);
-
+  headMesh.position.y = 2.35; headMesh.castShadow = true; avatar.add(headMesh);
   const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.41, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-  hairMesh.position.y = 2.4;
-  avatar.add(hairMesh);
-
+  hairMesh.position.y = 2.4; avatar.add(hairMesh);
   const legGeo = new THREE.CylinderGeometry(0.16, 0.14, 0.85, 8);
   const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.2, 0.45, 0); legL.castShadow = true;
   const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.2, 0.45, 0); legR.castShadow = true;
   avatar.add(legL, legR);
-
   avatar.position.set(0, 0, 8);
   scene.add(avatar);
 
-  // Car Mesh
+  // Player Car with headlights
   const carGroup = new THREE.Group();
   const carBodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.4, roughness: 0.3 });
   const carChassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 4.2), carBodyMat);
-  carChassis.position.y = 0.65; carChassis.castShadow = true;
-  carGroup.add(carChassis);
+  carChassis.position.y = 0.65; carChassis.castShadow = true; carGroup.add(carChassis);
   const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.65, 2.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.2, roughness: 0.2 }));
-  carCabin.position.set(0, 1.3, -0.2); carCabin.castShadow = true;
-  carGroup.add(carCabin);
+  carCabin.position.set(0, 1.3, -0.2); carCabin.castShadow = true; carGroup.add(carCabin);
+  const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  [-0.7, 0.7].forEach(hx => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.12), hlMat);
+    hl.position.set(hx, 0.68, 2.12); carGroup.add(hl);
+  });
   const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 12);
   const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
   [[-1.08, 0.36, 1.3], [1.08, 0.36, 1.3], [-1.08, 0.36, -1.3], [1.08, 0.36, -1.3]].forEach(p => {
     const w = new THREE.Mesh(wheelGeo, wheelMat);
-    w.rotation.z = Math.PI / 2; w.position.set(...p);
-    carGroup.add(w);
+    w.rotation.z = Math.PI / 2; w.position.set(...p); carGroup.add(w);
   });
   carGroup.position.set(5, 0, 8);
   carGroup.visible = state.carId !== "none";
@@ -495,20 +529,17 @@
     carBodyMat.color.setHex(c.color);
   }
 
-  // Real Houses Builder (replaces grid blocks)
+  // Real Houses Builder with Garage Pad
   const homeGroup = new THREE.Group();
   homeGroup.position.set(-14, 0, -14);
   scene.add(homeGroup);
 
   function rebuildHome() {
     while (homeGroup.children.length) homeGroup.remove(homeGroup.children[0]);
-
-    // Lawn / Driveway pad
     const yard = new THREE.Mesh(new THREE.BoxGeometry(12, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0x86efac }));
     yard.position.y = 0.06; homeGroup.add(yard);
 
     if (state.houseIdx === 0) {
-      // Starter Bungalow
       const wall = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5.2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
       wall.position.y = 1.6; wall.castShadow = true; homeGroup.add(wall);
       const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
@@ -516,32 +547,55 @@
       const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.15), new THREE.MeshStandardMaterial({ color: 0x78350f }));
       door.position.set(0, 1.0, 2.62); homeGroup.add(door);
     } else if (state.houseIdx === 1) {
-      // Modern Duplex
       const wall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.2, 6.0), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
       wall.position.y = 3.1; wall.castShadow = true; homeGroup.add(wall);
       const accent = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.35, 6.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
       accent.position.y = 3.2; homeGroup.add(accent);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.5, 6.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
       roof.position.y = 6.45; homeGroup.add(roof);
+      const garage = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 4.2), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+      garage.position.set(5.2, 0.1, 1.5); homeGroup.add(garage);
       const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.15), new THREE.MeshStandardMaterial({ color: 0x92400e }));
       door.position.set(0, 1.1, 3.02); homeGroup.add(door);
     } else {
-      // Luxury Mansion
       const main = new THREE.Mesh(new THREE.BoxGeometry(9.5, 7.2, 7.0), new THREE.MeshStandardMaterial({ color: 0xffffff }));
       main.position.y = 3.6; main.castShadow = true; homeGroup.add(main);
       const trim = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.45, 7.4), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
       trim.position.y = 7.35; homeGroup.add(trim);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.5, 7.6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
       roof.position.y = 7.75; homeGroup.add(roof);
-      // Pool
       const pool = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 2.4), new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.1 }));
       pool.position.set(0, 0.16, 4.9); homeGroup.add(pool);
+      const garage = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.16, 4.8), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      garage.position.set(6.4, 0.1, 1.2); homeGroup.add(garage);
       const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.15), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
       door.position.set(0, 1.2, 3.52); homeGroup.add(door);
     }
   }
 
-  function addBuilding(x, z, w, h, d, color, roofColor = null) {
+  // Floating 3D Waypoint Labels
+  function addLabelSprite(text, x, y, z) {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 64;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "rgba(15,23,42,0.82)";
+    ctx.beginPath();
+    ctx.roundRect(8, 8, 240, 48, 20);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 128, 32);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(6.5, 1.6, 1);
+    sp.position.set(x, y, z);
+    scene.add(sp);
+  }
+
+  function addBuilding(x, z, w, h, d, color, roofColor = null, label = "") {
     const g = new THREE.Group();
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color }));
     b.position.y = h / 2; b.castShadow = true; g.add(b);
@@ -551,14 +605,15 @@
     }
     g.position.set(x, 0, z);
     scene.add(g);
+    if (label) addLabelSprite(label, x, h + 2.6, z);
   }
 
-  // City Landmarks
-  addBuilding(14, -14, 7, 11, 6, 0xe2e8f0, 0x2563eb);   // Office / Work
-  addBuilding(14, 14, 9, 4.5, 8, 0x16a34a, 0xffffff);    // Stadium & Betting
-  addBuilding(-14, 14, 7.5, 6.5, 6.5, 0xfef3c7, 0xd97706); // Hotel
-  addBuilding(0, -24, 6.5, 5.5, 7.5, 0xf8fafc, 0x991b1b);  // Church
-  addBuilding(26, 0, 10, 4.0, 7, 0xcbd5e1, 0x0ea5e9);    // Airport
+  addLabelSprite("HOME", -14, 9.2, -14);
+  addBuilding(14, -14, 7, 11, 6, 0xe2e8f0, 0x2563eb, "WORK");
+  addBuilding(14, 14, 9, 4.5, 8, 0x16a34a, 0xffffff, "STADIUM & BET");
+  addBuilding(-14, 14, 7.5, 6.5, 6.5, 0xfef3c7, 0xd97706, "HOTEL");
+  addBuilding(0, -24, 6.5, 5.5, 7.5, 0xf8fafc, 0x991b1b, "CHURCH");
+  addBuilding(26, 0, 10, 4.0, 7, 0xcbd5e1, 0x0ea5e9, "AIRPORT");
 
   // Trees
   function addTree(x, z) {
@@ -569,6 +624,21 @@
   }
   [[-22,-6], [-22,6], [8,-22], [-8,-22], [22,12], [-6,22]].forEach(p => addTree(p[0], p[1]));
 
+  // NPCs & Traffic
+  const npcs = [];
+  [0xf59e0b, 0xec4899, 0x10b981, 0x6366f1].forEach((col, i) => {
+    const n = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.8, 10), new THREE.MeshStandardMaterial({ color: col }));
+    n.position.set(-18 + i * 11, 0.9, i % 2 === 0 ? 4.4 : -4.4);
+    n.userData = { dir: i % 2 === 0 ? 1 : -1, speed: 0.04 + i * 0.01 };
+    scene.add(n);
+    npcs.push(n);
+  });
+
+  const trafficCar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.1, 3.8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+  trafficCar.position.set(-35, 0.6, -1.6);
+  trafficCar.rotation.y = Math.PI / 2;
+  scene.add(trafficCar);
+
   const ZONES = [
     { id: "home",    label: "🏠 Home & Upgrades", x: -14, z: -10, radius: 6.5 },
     { id: "work",    label: "💼 Work & Office",   x: 14,  z: -10, radius: 6.5 },
@@ -578,7 +648,6 @@
     { id: "airport", label: "✈️ Airport",         x: 22,  z: 0,   radius: 6.5 }
   ];
 
-  // Movement
   function setMove(dir, val) { moveInput[dir] = val; }
   window.addEventListener("keydown", e => {
     if (e.key === "ArrowUp" || e.key === "w") moveInput.up = true;
@@ -594,15 +663,11 @@
   });
 
   function toggleDrive() {
-    if (state.carId === "none") {
-      openModal("garage");
-      return;
-    }
+    if (state.carId === "none") { openModal("garage"); return; }
     inCar = !inCar;
     avatar.visible = !inCar;
-    if (!inCar) {
-      avatar.position.copy(carGroup.position).add(new THREE.Vector3(2.4, 0, 0));
-    }
+    if (!inCar) avatar.position.copy(carGroup.position).add(new THREE.Vector3(2.4, 0, 0));
+    playSfx("click");
     updateHUD();
   }
 
@@ -610,6 +675,14 @@
   function animate() {
     requestAnimationFrame(animate);
     clock += 0.08;
+
+    // Move NPCs & Traffic
+    npcs.forEach(n => {
+      n.position.x += n.userData.dir * n.userData.speed;
+      if (n.position.x > 26 || n.position.x < -26) n.userData.dir *= -1;
+    });
+    trafficCar.position.x += 0.14;
+    if (trafficCar.position.x > 52) trafficCar.position.x = -52;
 
     const actor = inCar ? carGroup : avatar;
     const carObj = CARS.find(c => c.id === state.carId) || CARS[0];
@@ -627,37 +700,26 @@
       actor.position.x = Math.max(-45, Math.min(45, actor.position.x + dx * speed));
       actor.position.z = Math.max(-45, Math.min(45, actor.position.z + dz * speed));
       actor.rotation.y = Math.atan2(dx, dz);
-
       if (!inCar) {
         legL.rotation.x = Math.sin(clock * 2.5) * 0.5;
         legR.rotation.x = -Math.sin(clock * 2.5) * 0.5;
       }
     } else if (!inCar) {
-      legL.rotation.x = 0;
-      legR.rotation.x = 0;
+      legL.rotation.x = 0; legR.rotation.x = 0;
     }
 
-    // Smooth follow camera
     const camTarget = new THREE.Vector3(actor.position.x, actor.position.y + (inCar ? 10 : 8), actor.position.z + (inCar ? 14 : 11));
     camera.position.lerp(camTarget, 0.12);
     camera.lookAt(actor.position.x, actor.position.y + 1.5, actor.position.z);
 
-    // Check nearby zone
     let found = null;
     for (const z of ZONES) {
-      if (Math.hypot(actor.position.x - z.x, actor.position.z - z.z) < z.radius) {
-        found = z;
-        break;
-      }
+      if (Math.hypot(actor.position.x - z.x, actor.position.z - z.z) < z.radius) { found = z; break; }
     }
     nearbyZone = found;
     const btn = document.getElementById("action-btn");
-    if (found) {
-      btn.textContent = found.label;
-      btn.style.display = "block";
-    } else {
-      btn.style.display = "none";
-    }
+    if (found) { btn.textContent = found.label; btn.style.display = "block"; }
+    else btn.style.display = "none";
 
     renderer.render(scene, camera);
   }
@@ -669,15 +731,11 @@
   });
 
   // ===================== MODALS & GAMEPLAY =====================
-  function openNearbyModal() {
-    if (nearbyZone) openModal(nearbyZone.id);
-  }
-
-  function closeModal() {
-    document.getElementById("modal-bg").classList.remove("open");
-  }
+  function openNearbyModal() { if (nearbyZone) openModal(nearbyZone.id); }
+  function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
 
   function openModal(id) {
+    playSfx("click");
     const title = document.getElementById("modal-title");
     const desc = document.getElementById("modal-desc");
     const body = document.getElementById("modal-body");
@@ -687,7 +745,7 @@
     };
 
     if (id === "menu") {
-      setHead("🧭 World Menu", "Jump to key features, buy cars, advance the day, or reset.");
+      setHead("🧭 KoloLife Menu", "Customize your avatar, jump to locations, or toggle sound.");
       body.innerHTML = `
         <div class="m-row">
           <button class="m-btn" onclick="openModal('home')">🏠 My House</button>
@@ -697,8 +755,29 @@
           <button class="m-btn amber" onclick="openModal('stadium')">⚽ Bet & Stadium</button>
           <button class="m-btn dark" onclick="openModal('airport')">✈️ Travel & Village</button>
         </div>
-        <button class="m-btn" onclick="nextDay()">⏭️ Next Day (${DAYS[state.dayIdx]})</button>
-        <button class="m-btn gray" onclick="resetGame()">🔄 Reset Save</button>
+        <button class="m-btn" onclick="openModal('avatar')">🎨 Customize Avatar</button>
+        <div class="m-row">
+          <button class="m-btn dark" onclick="nextDay()">⏭️ Next Day (${DAYS[state.dayIdx]})</button>
+          <button class="m-btn gray" onclick="toggleMute()">${state.muted ? "🔇 Unmute SFX" : "🔊 Mute SFX"}</button>
+        </div>
+        <button class="m-btn red" onclick="resetGame()">🔄 Reset Save</button>
+      `;
+    } else if (id === "avatar") {
+      setHead("🎨 Avatar Style", "Pick your shirt color and skin tone.");
+      body.innerHTML = `
+        <div class="info-box"><b>Shirt Color</b></div>
+        <div class="swatch-row">
+          ${[0x2563eb, 0xdc2626, 0x16a34a, 0xf59e0b, 0x111827, 0x9333ea].map(c =>
+            `<div class="swatch" style="background:#${c.toString(16).padStart(6,'0')}" onclick="setShirt(${c})"></div>`
+          ).join("")}
+        </div>
+        <div class="info-box"><b>Skin Tone</b></div>
+        <div class="swatch-row">
+          ${[0x8d5524, 0xc68642, 0xe0ac69, 0x5c3317].map(c =>
+            `<div class="swatch" style="background:#${c.toString(16).padStart(6,'0')}" onclick="setSkin(${c})"></div>`
+          ).join("")}
+        </div>
+        <button class="m-btn" onclick="closeModal()">Done</button>
       `;
     } else if (id === "home") {
       const curr = HOUSES[state.houseIdx];
@@ -721,6 +800,7 @@
       setHead("💼 Office & Work", `Work shifts in ${state.loc} (${mult}x pay rate).`);
       body.innerHTML = `
         <button class="m-btn green" onclick="doWork()">💻 Complete Work Shift (-25 Energy)</button>
+        ${state.money < 5000 ? `<button class="m-btn amber" onclick="emergencyHustle()">🧹 Quick Street Hustle (+₦3,500, -15 Energy)</button>` : ""}
         <div class="info-box">Blessing bonus: <b>${state.blessed ? "Active (+25% pay!)" : "Not active (visit Church)"}</b></div>
       `;
     } else if (id === "hotel") {
@@ -739,7 +819,7 @@
     } else if (id === "stadium") {
       setHead("⚽ Stadium & High-Risk Betting", "WARNING: You can win big OR lose almost all your money if you aren't careful!");
       body.innerHTML = `
-        <div class="info-box">Your Cash: <b>₦${state.money.toLocaleString()}</b></div>
+        <div class="info-box">Your Cash: <b>₦${state.money.toLocaleString()}</b>${state.money < 5000 ? " — ⚠️ Running broke!" : ""}</div>
         <input class="bet-input" id="bet-amount" type="number" min="1000" value="${Math.min(10000, Math.max(1000, state.money))}" placeholder="Enter stake (₦)">
         <div class="m-row">
           <button class="m-btn gray" onclick="document.getElementById('bet-amount').value=Math.floor(state.money*0.5)">50% Cash</button>
@@ -765,6 +845,10 @@
     document.getElementById("modal-bg").classList.add("open");
   }
 
+  function setShirt(c) { state.shirtColor = c; shirtMat.color.setHex(c); save(); toast("Shirt updated!"); }
+  function setSkin(c) { state.skinColor = c; skinMat.color.setHex(c); save(); toast("Skin tone updated!"); }
+  function toggleMute() { state.muted = !state.muted; save(); openModal("menu"); }
+
   function restAtHome() {
     state.energy = Math.min(100, state.energy + 40);
     state.mood = Math.min(100, state.mood + 10);
@@ -779,6 +863,7 @@
     state.money -= next.price;
     state.houseIdx++;
     rebuildHome();
+    playSfx("win");
     toast(`🎉 Upgraded to ${next.name}!`, "#16a34a");
     updateHUD(); closeModal();
   }
@@ -792,6 +877,7 @@
     state.carId = id;
     syncCarModel();
     carGroup.position.set(avatar.position.x + 2.5, 0, avatar.position.z);
+    playSfx("win");
     toast(`🚗 Bought ${c.name}! Tap Drive to hop in!`, "#16a34a");
     updateHUD(); closeModal();
   }
@@ -802,7 +888,16 @@
     let earned = Math.round((9000 + Math.random() * 6000) * LOCATIONS[state.loc].mult);
     if (state.blessed) earned = Math.round(earned * 1.25);
     state.money += earned;
+    playSfx("win");
     toast(`💼 Earned ₦${earned.toLocaleString()}!`, "#16a34a");
+    updateHUD(); closeModal();
+  }
+
+  function emergencyHustle() {
+    if (state.energy < 15) return toast("Too tired! Rest at home.", "#dc2626");
+    state.energy -= 15;
+    state.money += 3500;
+    toast("🧹 Hustled ₦3,500 to get back on your feet!", "#16a34a");
     updateHUD(); closeModal();
   }
 
@@ -819,6 +914,7 @@
   function attendChurch() {
     state.mood = Math.min(100, state.mood + 30);
     state.blessed = true;
+    playSfx("win");
     toast("🙏 Blessed! +25% Work Pay bonus active", "#16a34a");
     updateHUD(); closeModal();
   }
@@ -846,9 +942,11 @@
       const payout = Math.round(stake * cfg.mult);
       state.money += payout;
       state.mood = Math.min(100, state.mood + 20);
+      playSfx("win");
       toast(`🎉 WON ₦${payout.toLocaleString()}!`, "#16a34a");
     } else {
       state.mood = Math.max(0, state.mood - 25);
+      playSfx("lose");
       toast(`💸 LOST ₦${stake.toLocaleString()}! Tough break.`, "#dc2626");
     }
     updateHUD();
@@ -859,6 +957,7 @@
     if (state.money < 35000) return toast("Need ₦35,000 for Passport!", "#dc2626");
     state.money -= 35000;
     state.hasPassport = true;
+    playSfx("win");
     toast("📘 Passport Approved! Flights unlocked", "#16a34a");
     updateHUD(); openModal("airport");
   }
@@ -873,6 +972,8 @@
     scene.background = new THREE.Color(info.sky);
     scene.fog.color = new THREE.Color(info.sky);
     groundMat.color.setHex(info.ground);
+    roadMat.color.setHex(info.road);
+    playSfx("win");
     toast(`${info.flag} Arrived in ${locName}!`, "#2563eb");
     updateHUD(); closeModal();
   }
@@ -880,25 +981,33 @@
   function nextDay() {
     state.dayIdx = (state.dayIdx + 1) % 7;
     state.energy = Math.min(100, state.energy + 25);
-    toast(`📅 Now it's ${DAYS[state.dayIdx]}!`, "#2563eb");
+    if (state.dayIdx === 0) {
+      const bill = 5000 + state.houseIdx * 8000;
+      state.money = Math.max(0, state.money - bill);
+      toast(`📅 New Week! Bills paid: -₦${bill.toLocaleString()}`, "#f59e0b");
+    } else {
+      toast(`📅 Now it's ${DAYS[state.dayIdx]}!`, "#2563eb");
+    }
     updateHUD(); closeModal();
   }
 
   function resetGame() {
-    localStorage.removeItem("lifeworld_3d_v1");
+    localStorage.removeItem("kololife_3d_v1");
     state = JSON.parse(JSON.stringify(defaultState));
     inCar = false;
     avatar.visible = true;
+    shirtMat.color.setHex(state.shirtColor);
+    skinMat.color.setHex(state.skinColor);
     rebuildHome();
     syncCarModel();
     scene.background = new THREE.Color(LOCATIONS[state.loc].sky);
     scene.fog.color = new THREE.Color(LOCATIONS[state.loc].sky);
     groundMat.color.setHex(LOCATIONS[state.loc].ground);
+    roadMat.color.setHex(LOCATIONS[state.loc].road);
     toast("Game Reset!", "#f59e0b");
     updateHUD(); closeModal();
   }
 
-  // Init
   rebuildHome();
   syncCarModel();
   updateHUD();
