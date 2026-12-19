@@ -3,800 +3,912 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LifeBlocks - Real Life Block Sim</title>
+<title>LifeWorld 3D - Real Life Simulator</title>
 <style>
-  :root {
-    --bg: #111827;
-    --card: #1f2937;
-    --card-light: #374151;
-    --accent: #f59e0b;
-    --green: #10b981;
-    --blue: #3b82f6;
-    --red: #ef4444;
-    --text: #f9fafb;
-    --muted: #9ca3af;
-  }
-
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    user-select: none;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-
-  body {
+  html, body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    padding-bottom: 85px;
-    overflow-x: hidden;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #87ceeb;
+  }
+  #game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
   }
 
-  body.christmas {
-    background: radial-gradient(circle at top, #1e3a2f, #111827);
-  }
-
-  /* Top HUD */
+  /* Floating Top HUD */
   .hud {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: rgba(17, 24, 39, 0.96);
-    backdrop-filter: blur(8px);
-    border-bottom: 2px solid #374151;
-    padding: 10px 12px;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
   }
-
-  .hud-top {
+  .hud-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .brand {
-    font-weight: 900;
-    font-size: 1.05rem;
-    letter-spacing: 0.5px;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
     gap: 6px;
   }
-
-  .day-badge {
-    background: var(--card-light);
-    padding: 4px 10px;
+  .pill {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    color: #0f172a;
     border-radius: 999px;
+    padding: 6px 12px;
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    pointer-events: auto;
   }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-
-  .stat-box {
-    background: var(--card);
-    border: 1px solid #374151;
-    border-radius: 10px;
-    padding: 6px;
-    text-align: center;
-  }
-
-  .stat-label {
-    font-size: 0.65rem;
-    color: var(--muted);
-    text-transform: uppercase;
-  }
-
-  .stat-val {
-    font-size: 0.85rem;
-    font-weight: 800;
-    margin-top: 2px;
-  }
-
-  /* Main Container */
-  .container {
-    padding: 14px;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-
-  .screen { display: none; animation: fadeIn 0.2s ease; }
-  .screen.active { display: block; }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes popIn {
-    0% { transform: scale(0.75); }
-    70% { transform: scale(1.1); }
-    100% { transform: scale(1); }
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid #374151;
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-
-  .card h2 {
-    margin: 0 0 6px;
-    font-size: 1.15rem;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sub {
-    margin: 0 0 12px;
-    font-size: 0.85rem;
-    color: var(--muted);
-    line-height: 1.4;
-  }
-
-  /* Buttons */
-  .btn {
-    width: 100%;
-    border: none;
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 0.92rem;
-    font-weight: 800;
+  .pill.brand {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
     color: #fff;
-    cursor: pointer;
-    transition: transform 0.08s;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
-    margin-bottom: 8px;
+    letter-spacing: 0.4px;
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.35); }
-  .btn-amber { background: var(--accent); color: #111; }
-  .btn-green { background: var(--green); }
-  .btn-blue { background: var(--blue); }
-  .btn-red { background: var(--red); }
-  .btn-gray { background: var(--card-light); }
-
-  .btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  /* Map Grid */
-  .map-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .place-card {
-    background: linear-gradient(145deg, #273244, #1f2937);
-    border: 2px solid #374151;
-    border-radius: 14px;
-    padding: 14px 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.1s, border-color 0.15s;
-  }
-  .place-card:active { transform: scale(0.96); }
-  .place-card.highlight { border-color: var(--accent); }
-  .place-icon { font-size: 2rem; margin-bottom: 6px; }
-  .place-title { font-weight: 800; font-size: 0.92rem; }
-  .place-desc { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
-
-  /* Village House Builder */
-  .palette {
+  .stats-bar {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
+    pointer-events: auto;
   }
-  .block-opt {
-    flex: 0 0 auto;
-    background: var(--card-light);
-    border: 2px solid transparent;
-    border-radius: 10px;
-    padding: 8px 10px;
-    text-align: center;
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .block-opt.selected {
-    border-color: var(--accent);
-    background: #4b5563;
-  }
-  .block-opt span { display: block; font-size: 1.25rem; margin-bottom: 2px; }
-
-  .plot-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
-    background: #064e3b;
-    padding: 8px;
+  .stat-pill {
+    background: rgba(255,255,255,0.92);
+    color: #0f172a;
     border-radius: 12px;
-    border: 3px solid #047857;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    white-space: nowrap;
   }
+  .stat-pill span { color: #16a34a; }
+  .stat-pill.energy span { color: #2563eb; }
+  .stat-pill.mood span { color: #d97706; }
 
-  .cell {
-    aspect-ratio: 1;
-    background: #065f46;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.15rem;
-    cursor: pointer;
-    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25);
-    user-select: none;
-  }
-  .cell.filled {
-    box-shadow: 0 3px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.25);
-    animation: popIn 0.16s ease;
-  }
-
-  /* Match Box */
-  .scoreboard {
-    background: #0f172a;
-    border: 2px solid #334155;
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-    margin-bottom: 10px;
-  }
-  .score-text {
-    font-size: 1.4rem;
+  /* Context Action Button */
+  #action-btn {
+    position: fixed;
+    bottom: 148px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    padding: 11px 22px;
+    font-size: 0.9rem;
     font-weight: 900;
-    letter-spacing: 1px;
-    color: var(--accent);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    display: none;
+    cursor: pointer;
+    animation: bounce 1.2s infinite;
   }
-  .log-box {
-    background: #111827;
-    border-radius: 10px;
-    padding: 10px;
-    font-size: 0.82rem;
-    color: #e5e7eb;
-    min-height: 54px;
-    margin-bottom: 10px;
-    border: 1px solid #374151;
-    line-height: 1.4;
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-5px); }
   }
 
   /* Toast */
-  .toast {
+  #toast {
     position: fixed;
     top: 96px;
     left: 50%;
     transform: translateX(-50%);
-    background: #10b981;
+    z-index: 30;
+    background: #0f172a;
     color: #fff;
-    padding: 8px 16px;
+    padding: 9px 18px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 800;
-    z-index: 50;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     display: none;
     white-space: nowrap;
   }
 
-  /* Bottom Navigation */
-  .bottom-nav {
+  /* Bottom Controls */
+  .controls {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(17, 24, 39, 0.98);
-    border-top: 2px solid #374151;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px 10px;
-    z-index: 20;
+    bottom: 16px;
+    left: 14px;
+    right: 14px;
+    z-index: 11;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
   }
-  .nav-btn {
-    background: none;
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 4px;
+    pointer-events: auto;
+  }
+  .dpad button {
     border: none;
-    color: var(--muted);
-    font-size: 0.65rem;
-    font-weight: 700;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.86);
+    color: #0f172a;
+    font-size: 1.15rem;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    cursor: pointer;
+  }
+  .dpad button:active {
+    background: #2563eb;
+    color: #fff;
+    transform: scale(0.94);
+  }
+  .dpad .empty { visibility: hidden; }
+
+  .quick-actions {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    cursor: pointer;
-    padding: 4px 0;
+    gap: 8px;
+    pointer-events: auto;
   }
-  .nav-btn .ico { font-size: 1.25rem; }
-  .nav-btn.active { color: var(--accent); }
+  .round-btn {
+    border: 2px solid #fff;
+    border-radius: 16px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.86);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+  }
+  .round-btn.drive { background: #16a34a; }
+  .round-btn.map { background: #2563eb; }
+
+  /* Modal Sheet */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 25;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 24px 24px 0 0;
+    padding: 18px 16px 26px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+  }
+  .modal h2 {
+    margin: 0 0 4px;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal .close-x {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 999px;
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .modal p.desc {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    color: #475569;
+    line-height: 1.4;
+  }
+  .m-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #fff;
+    background: #2563eb;
+    margin-bottom: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+  }
+  .m-btn:active { transform: translateY(2px); }
+  .m-btn.green { background: #16a34a; }
+  .m-btn.amber { background: #f59e0b; color: #0f172a; }
+  .m-btn.red { background: #dc2626; }
+  .m-btn.dark { background: #0f172a; }
+  .m-btn.gray { background: #64748b; }
+  .m-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .info-box {
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+    border: 1px solid #cbd5e1;
+  }
+  .bet-input {
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #0f172a;
+  }
 </style>
 </head>
 <body>
 
-<div id="toast" class="toast"></div>
+<canvas id="game-canvas"></canvas>
 
 <!-- Top HUD -->
 <div class="hud">
-  <div class="hud-top">
-    <div class="brand">🧱 LIFEBLOCKS <span id="xmas-tag" style="display:none;font-size:0.75rem;">🎄</span></div>
-    <div class="day-badge">
-      <span id="day-name">Mon</span>
-      <span id="location-flag">🇳🇬</span>
-    </div>
+  <div class="hud-row">
+    <div class="pill brand">LIFEWORLD 3D</div>
+    <div class="pill" id="loc-pill">🇳🇬 City • Mon</div>
   </div>
-  <div class="stats">
-    <div class="stat-box">
-      <div class="stat-label">Cash</div>
-      <div class="stat-val" id="money-val">₦50,000</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">Energy</div>
-      <div class="stat-val" id="energy-val">100%</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">Mood</div>
-      <div class="stat-val" id="mood-val">85%</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">Home</div>
-      <div class="stat-val" id="blocks-val">0 blk</div>
-    </div>
+  <div class="stats-bar">
+    <div class="stat-pill">Cash: <span id="hud-cash">₦50,000</span></div>
+    <div class="stat-pill energy">Energy: <span id="hud-energy">100%</span></div>
+    <div class="stat-pill mood">Mood: <span id="hud-mood">85%</span></div>
+    <div class="stat-pill">Home: <span id="hud-home">Bungalow</span></div>
   </div>
 </div>
 
-<div class="container">
+<div id="toast"></div>
+<button id="action-btn" onclick="openNearbyModal()">Enter</button>
 
-  <!-- 1. WORLD MAP -->
-  <div id="screen-map" class="screen active">
-    <div class="card">
-      <h2>🌍 Life Map (<span id="country-name">Nigeria</span>)</h2>
-      <p class="sub" id="greeting-text">Choose where to go today. Work during the week, watch football on Saturday, attend Church on Sunday, and build your village mansion.</p>
-
-      <div class="map-grid">
-        <div class="place-card" onclick="go('village')">
-          <div class="place-icon">🏡</div>
-          <div class="place-title">Village House</div>
-          <div class="place-desc">Build & snap blocks</div>
-        </div>
-        <div class="place-card" onclick="go('stadium')">
-          <div class="place-icon">🏟️</div>
-          <div class="place-title">Stadium</div>
-          <div class="place-desc">Watch & play football</div>
-        </div>
-        <div class="place-card" id="church-card" onclick="go('church')">
-          <div class="place-icon">⛪</div>
-          <div class="place-title">Church</div>
-          <div class="place-desc">Sunday service bonus</div>
-        </div>
-        <div class="place-card" onclick="go('hotel')">
-          <div class="place-icon">🏨</div>
-          <div class="place-title">Hotel & Hustle</div>
-          <div class="place-desc">Lodge, rest & work</div>
-        </div>
-        <div class="place-card" onclick="go('airport')">
-          <div class="place-icon">✈️</div>
-          <div class="place-title">Airport</div>
-          <div class="place-desc">Fly abroad</div>
-        </div>
-        <div class="place-card" onclick="nextDay()">
-          <div class="place-icon">⏭️</div>
-          <div class="place-title">Next Day</div>
-          <div class="place-desc">Advance the week</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="btn-row">
-        <button class="btn btn-green" onclick="toggleChristmas()" id="xmas-btn">🎄 Christmas Mode</button>
-        <button class="btn btn-gray" onclick="resetGame()">🔄 Reset Save</button>
-      </div>
-    </div>
+<!-- Bottom Controls -->
+<div class="controls">
+  <div class="dpad">
+    <div class="empty"></div>
+    <button onpointerdown="setMove('up',true)" onpointerup="setMove('up',false)" onpointerleave="setMove('up',false)">▲</button>
+    <div class="empty"></div>
+    <button onpointerdown="setMove('left',true)" onpointerup="setMove('left',false)" onpointerleave="setMove('left',false)">◀</button>
+    <button onpointerdown="setMove('down',true)" onpointerup="setMove('down',false)" onpointerleave="setMove('down',false)">▼</button>
+    <button onpointerdown="setMove('right',true)" onpointerup="setMove('right',false)" onpointerleave="setMove('right',false)">▶</button>
+    <div class="empty"></div>
+    <div class="empty"></div>
+    <div class="empty"></div>
   </div>
 
-  <!-- 2. VILLAGE HOUSE BUILDER -->
-  <div id="screen-village" class="screen">
-    <div class="card">
-      <h2>🏡 Village Plot Builder</h2>
-      <p class="sub">Pick a block below and tap any tile to build your house. Tap an existing block with <b>Demolish</b> to clear it.</p>
-
-      <div class="palette" id="palette"></div>
-      <div class="plot-grid" id="plot-grid"></div>
-    </div>
-    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
+  <div class="quick-actions">
+    <button class="round-btn drive" id="drive-btn" onclick="toggleDrive()">🚗 Drive</button>
+    <button class="round-btn map" onclick="openModal('menu')">🧭 World</button>
   </div>
-
-  <!-- 3. STADIUM -->
-  <div id="screen-stadium" class="screen">
-    <div class="card">
-      <h2>🏟️ Football Stadium</h2>
-      <p class="sub">Watch a live simulated match or take a quick penalty kick to win cash!</p>
-
-      <div class="scoreboard">
-        <div style="font-size:0.75rem;color:#9ca3af;margin-bottom:4px;" id="match-status">KICKOFF READY</div>
-        <div class="score-text" id="match-score">HOME 0 - 0 AWAY</div>
-      </div>
-
-      <div class="log-box" id="match-log">Buy a ticket to watch a match or step up to the penalty spot.</div>
-
-      <button class="btn btn-blue" onclick="watchMatch()">🎟️ Watch Live Match (-₦2,000)</button>
-      <button class="btn btn-amber" onclick="playPenalty()">⚽ Play Penalty Mini-Game (Win ₦15k)</button>
-    </div>
-    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
-  </div>
-
-  <!-- 4. CHURCH -->
-  <div id="screen-church" class="screen">
-    <div class="card">
-      <h2>⛪ Community Church</h2>
-      <p class="sub" id="church-sub">Attend Sunday service for a full Mood boost & weekly Blessing bonus!</p>
-      <div class="log-box" id="church-log">Welcome! Peace be with you.</div>
-      <button class="btn btn-green" onclick="attendService()">🙏 Attend Service (+Mood & Blessing)</button>
-      <button class="btn btn-amber" onclick="giveOffering()">💛 Give Offering (-₦2,000, +Luck)</button>
-    </div>
-    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
-  </div>
-
-  <!-- 5. HOTEL & HUSTLE -->
-  <div id="screen-hotel" class="screen">
-    <div class="card">
-      <h2>💼 Work & Hotel Lodge</h2>
-      <p class="sub">Hustle to earn money in <b id="work-country">Nigeria</b> (higher pay abroad!), then lodge at a hotel to recharge.</p>
-      <button class="btn btn-green" onclick="doWork()">💻 Do a Gig / Work (-25 Energy)</button>
-      <div class="btn-row">
-        <button class="btn btn-blue" onclick="bookHotel('std')">🛏️ Standard Lodge<br><small>₦5,000 (+50 Energy)</small></button>
-        <button class="btn btn-amber" onclick="bookHotel('vip')">👑 5-Star Suite<br><small>₦20,000 (+Full & Mood)</small></button>
-      </div>
-    </div>
-    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
-  </div>
-
-  <!-- 6. AIRPORT -->
-  <div id="screen-airport" class="screen">
-    <div class="card">
-      <h2>✈️ International Airport</h2>
-      <p class="sub">Get your passport and fly abroad to unlock higher-paying jobs and explore the world.</p>
-      <div class="log-box" id="airport-log">Status: Passport required for international flights.</div>
-      <button class="btn btn-amber" id="passport-btn" onclick="buyPassport()">📘 Apply for Passport (₦35,000)</button>
-
-      <div id="flight-list" style="display:none;margin-top:8px;">
-        <button class="btn btn-blue" onclick="flyTo('Nigeria','🇳🇬',0,1)">🇳🇬 Return Home (Nigeria - 1x Pay)</button>
-        <button class="btn btn-blue" onclick="flyTo('London','🇬🇧',45000,2.5)">🇬🇧 Fly to London (₦45k - 2.5x Pay)</button>
-        <button class="btn btn-blue" onclick="flyTo('Dubai','🇦🇪',60000,3)">🇦🇪 Fly to Dubai (₦60k - 3x Pay)</button>
-        <button class="btn btn-blue" onclick="flyTo('Jakarta','🇮🇩',50000,2.2)">🇮🇩 Fly to Jakarta (₦50k - 2.2x Pay)</button>
-      </div>
-    </div>
-    <button class="btn btn-gray" onclick="go('map')">⬅ Back to Map</button>
-  </div>
-
 </div>
 
-<!-- Bottom Navigation -->
-<div class="bottom-nav">
-  <button class="nav-btn active" data-screen="map" onclick="go('map')"><span class="ico">🗺️</span>Map</button>
-  <button class="nav-btn" data-screen="village" onclick="go('village')"><span class="ico">🏡</span>Village</button>
-  <button class="nav-btn" data-screen="stadium" onclick="go('stadium')"><span class="ico">⚽</span>Stadium</button>
-  <button class="nav-btn" data-screen="hotel" onclick="go('hotel')"><span class="ico">🏨</span>Hotel</button>
-  <button class="nav-btn" data-screen="airport" onclick="go('airport')"><span class="ico">✈️</span>Travel</button>
+<!-- Modal Overlay -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2 id="modal-title">Location <button class="close-x" onclick="closeModal()">✕</button></h2>
+    <p class="desc" id="modal-desc"></p>
+    <div id="modal-body"></div>
+  </div>
 </div>
+
+<!-- Three.js CDN -->
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 
 <script>
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const BLOCKS = [
-    { id: "brick", icon: "🧱", name: "Brick", cost: 1500, bg: "#b45309" },
-    { id: "roof", icon: "🔺", name: "Roof", cost: 2500, bg: "#991b1b" },
-    { id: "door", icon: "🚪", name: "Door", cost: 2000, bg: "#78350f" },
-    { id: "win", icon: "🪟", name: "Window", cost: 1800, bg: "#0284c7" },
-    { id: "solar", icon: "☀️", name: "Solar", cost: 5000, bg: "#1d4ed8" },
-    { id: "tree", icon: "🌴", name: "Tree", cost: 1000, bg: "#15803d" },
-    { id: "xmas", icon: "🎄", name: "Xmas", cost: 3000, bg: "#166534" },
-    { id: "del", icon: "🧹", name: "Clear", cost: 0, bg: "#4b5563" }
+  const HOUSES = [
+    { id: 0, name: "Starter Bungalow", price: 0, desc: "Cozy 1-floor bungalow with a clean yard." },
+    { id: 1, name: "Modern Duplex", price: 150000, desc: "2-story duplex with balcony and spacious driveway." },
+    { id: 2, name: "Luxury Mansion", price: 450000, desc: "Grand white mansion, pool, and executive garage." }
   ];
+  const CARS = [
+    { id: "none", name: "No Car", price: 0, color: 0x64748b, speed: 0.24 },
+    { id: "sedan", name: "Toyota Sedan", price: 65000, color: 0x2563eb, speed: 0.42 },
+    { id: "suv", name: "Luxury SUV", price: 180000, color: 0x111827, speed: 0.50 },
+    { id: "sports", name: "Red Sports Car", price: 380000, color: 0xdc2626, speed: 0.62 }
+  ];
+  const LOCATIONS = {
+    City:    { flag: "🇳🇬", mult: 1.0, sky: 0x7dd3fc, ground: 0x4ade80, cost: 0 },
+    Village: { flag: "🏡", mult: 0.7, sky: 0xbae6fd, ground: 0x22c55e, cost: 5000 },
+    London:  { flag: "🇬🇧", mult: 2.5, sky: 0x94a3b8, ground: 0x4b9e6e, cost: 45000 },
+    Dubai:   { flag: "🇦🇪", mult: 3.0, sky: 0xfde68a, ground: 0xe6c387, cost: 60000 },
+    Jakarta: { flag: "🇮🇩", mult: 2.2, sky: 0x67e8f9, ground: 0x34d399, cost: 50000 }
+  };
 
   let defaultState = {
     money: 50000,
     energy: 100,
     mood: 85,
     dayIdx: 0,
-    country: "Nigeria",
-    flag: "🇳🇬",
-    payMult: 1,
+    loc: "City",
+    houseIdx: 0,
+    carId: "none",
     hasPassport: false,
-    christmas: false,
-    blessed: false,
-    plot: Array(48).fill(null) // 8x6 grid
+    blessed: false
   };
 
-  let state = JSON.parse(localStorage.getItem("lifeblocks_v1")) || defaultState;
-  let selectedBlock = "brick";
-
-  // Crisp Web Audio click sound
-  function playClick(freq = 520) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.09);
-    } catch (e) {}
-  }
+  let state = JSON.parse(localStorage.getItem("lifeworld_3d_v1")) || defaultState;
+  let inCar = false;
+  let nearbyZone = null;
+  const moveInput = { up: false, down: false, left: false, right: false };
 
   function save() {
-    localStorage.setItem("lifeblocks_v1", JSON.stringify(state));
+    localStorage.setItem("lifeworld_3d_v1", JSON.stringify(state));
   }
 
-  function toast(msg, color = "#10b981") {
+  function toast(msg, color = "#0f172a") {
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.style.background = color;
     t.style.display = "block";
-    setTimeout(() => { t.style.display = "none"; }, 2100);
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.style.display = "none", 2300);
   }
 
-  function go(screen) {
-    playClick(420);
-    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-    document.getElementById("screen-" + screen).classList.add("active");
-    document.querySelectorAll(".nav-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.screen === screen);
-    });
-    updateUI();
-  }
-
-  function updateUI() {
-    document.getElementById("money-val").textContent = "₦" + state.money.toLocaleString();
-    document.getElementById("energy-val").textContent = state.energy + "%";
-    document.getElementById("mood-val").textContent = state.mood + "%";
-    const builtCount = state.plot.filter(Boolean).length;
-    document.getElementById("blocks-val").textContent = builtCount + " blk";
-
-    const day = DAYS[state.dayIdx];
-    document.getElementById("day-name").textContent = day;
-    document.getElementById("location-flag").textContent = state.flag;
-    document.getElementById("country-name").textContent = state.country;
-    document.getElementById("work-country").textContent = state.country;
-
-    // Highlight Church on Sunday
-    document.getElementById("church-card").classList.toggle("highlight", day === "Sun");
-    document.getElementById("church-sub").textContent = day === "Sun"
-      ? "🎉 It's Sunday! Attend service today for a HUGE Mood + Blessing bonus!"
-      : "Come back on Sunday for the special bonus, or pray anytime.";
-
-    // Christmas theme
-    document.body.classList.toggle("christmas", state.christmas);
-    document.getElementById("xmas-tag").style.display = state.christmas ? "inline" : "none";
-    document.getElementById("xmas-btn").textContent = state.christmas ? "🎄 Xmas ON" : "🎄 Christmas Mode";
-
-    // Passport / Flights
-    if (state.hasPassport) {
-      document.getElementById("passport-btn").style.display = "none";
-      document.getElementById("flight-list").style.display = "block";
-      document.getElementById("airport-log").textContent = `Passport Active ✅ | Currently in ${state.flag} ${state.country}`;
-    } else {
-      document.getElementById("passport-btn").style.display = "block";
-      document.getElementById("flight-list").style.display = "none";
-    }
+  function updateHUD() {
+    document.getElementById("hud-cash").textContent = "₦" + state.money.toLocaleString();
+    document.getElementById("hud-energy").textContent = state.energy + "%";
+    document.getElementById("hud-mood").textContent = state.mood + "%";
+    document.getElementById("hud-home").textContent = HOUSES[state.houseIdx].name.split(" ")[1] || "Home";
+    const info = LOCATIONS[state.loc];
+    document.getElementById("loc-pill").textContent = `${info.flag} ${state.loc} • ${DAYS[state.dayIdx]}`;
+    document.getElementById("drive-btn").textContent = inCar ? "🚶 Exit Car" : "🚗 Drive";
     save();
   }
 
-  function renderPalette() {
-    const el = document.getElementById("palette");
-    el.innerHTML = "";
-    BLOCKS.forEach(b => {
-      const div = document.createElement("div");
-      div.className = "block-opt" + (selectedBlock === b.id ? " selected" : "");
-      div.innerHTML = `<span>${b.icon}</span>${b.name}<br><small>${b.cost ? "₦" + (b.cost/1000) + "k" : "Free"}</small>`;
-      div.onclick = () => {
-        selectedBlock = b.id;
-        playClick(600);
-        renderPalette();
-      };
-      el.appendChild(div);
-    });
+  // ===================== THREE.JS 3D WORLD =====================
+  const canvas = document.getElementById("game-canvas");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(LOCATIONS[state.loc].sky);
+  scene.fog = new THREE.Fog(LOCATIONS[state.loc].sky, 35, 95);
+
+  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+
+  // Lighting
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff7ed, 1.0);
+  sun.position.set(22, 35, 20);
+  sun.castShadow = true;
+  scene.add(sun);
+
+  // Ground
+  const groundMat = new THREE.MeshStandardMaterial({ color: LOCATIONS[state.loc].ground, roughness: 0.95 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Roads
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+  const roadH = new THREE.Mesh(new THREE.PlaneGeometry(120, 6.5), roadMat);
+  roadH.rotation.x = -Math.PI / 2;
+  roadH.position.y = 0.02;
+  scene.add(roadH);
+
+  const roadV = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 120), roadMat);
+  roadV.rotation.x = -Math.PI / 2;
+  roadV.position.y = 0.03;
+  scene.add(roadV);
+
+  // Dashed lines
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+  for (let i = -50; i <= 50; i += 6) {
+    const d1 = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.25), dashMat);
+    d1.rotation.x = -Math.PI / 2; d1.position.set(i, 0.04, 0);
+    scene.add(d1);
+    const d2 = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.5), dashMat);
+    d2.rotation.x = -Math.PI / 2; d2.position.set(0, 0.04, i);
+    scene.add(d2);
   }
 
-  function renderPlot() {
-    const grid = document.getElementById("plot-grid");
-    grid.innerHTML = "";
-    state.plot.forEach((cellId, idx) => {
-      const cell = document.createElement("div");
-      cell.className = "cell";
-      if (cellId) {
-        const b = BLOCKS.find(x => x.id === cellId);
-        if (b) {
-          cell.textContent = b.icon;
-          cell.style.background = b.bg;
-          cell.classList.add("filled");
-        }
-      }
-      cell.onclick = () => placeBlock(idx);
-      grid.appendChild(cell);
-    });
+  // Stylized Human Avatar
+  const avatar = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0x8d5524 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+
+  const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.42, 1.1, 12), shirtMat);
+  bodyMesh.position.y = 1.4; bodyMesh.castShadow = true;
+  avatar.add(bodyMesh);
+
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), skinMat);
+  headMesh.position.y = 2.35; headMesh.castShadow = true;
+  avatar.add(headMesh);
+
+  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.41, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+  hairMesh.position.y = 2.4;
+  avatar.add(hairMesh);
+
+  const legGeo = new THREE.CylinderGeometry(0.16, 0.14, 0.85, 8);
+  const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.2, 0.45, 0); legL.castShadow = true;
+  const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.2, 0.45, 0); legR.castShadow = true;
+  avatar.add(legL, legR);
+
+  avatar.position.set(0, 0, 8);
+  scene.add(avatar);
+
+  // Car Mesh
+  const carGroup = new THREE.Group();
+  const carBodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.4, roughness: 0.3 });
+  const carChassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 4.2), carBodyMat);
+  carChassis.position.y = 0.65; carChassis.castShadow = true;
+  carGroup.add(carChassis);
+  const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.65, 2.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.2, roughness: 0.2 }));
+  carCabin.position.set(0, 1.3, -0.2); carCabin.castShadow = true;
+  carGroup.add(carCabin);
+  const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 12);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+  [[-1.08, 0.36, 1.3], [1.08, 0.36, 1.3], [-1.08, 0.36, -1.3], [1.08, 0.36, -1.3]].forEach(p => {
+    const w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.rotation.z = Math.PI / 2; w.position.set(...p);
+    carGroup.add(w);
+  });
+  carGroup.position.set(5, 0, 8);
+  carGroup.visible = state.carId !== "none";
+  scene.add(carGroup);
+
+  function syncCarModel() {
+    const c = CARS.find(x => x.id === state.carId) || CARS[0];
+    carGroup.visible = state.carId !== "none";
+    carBodyMat.color.setHex(c.color);
   }
 
-  function placeBlock(idx) {
-    if (selectedBlock === "del") {
-      if (state.plot[idx]) {
-        state.plot[idx] = null;
-        playClick(260);
-        renderPlot();
-        updateUI();
-      }
-      return;
-    }
-    const b = BLOCKS.find(x => x.id === selectedBlock);
-    if (state.money < b.cost) {
-      toast("Not enough cash! Hustle at Hotel/Work.", "#ef4444");
-      return;
-    }
-    state.money -= b.cost;
-    state.plot[idx] = b.id;
-    state.mood = Math.min(100, state.mood + 1);
-    playClick(740);
-    renderPlot();
-    updateUI();
-  }
+  // Real Houses Builder (replaces grid blocks)
+  const homeGroup = new THREE.Group();
+  homeGroup.position.set(-14, 0, -14);
+  scene.add(homeGroup);
 
-  function nextDay() {
-    state.dayIdx = (state.dayIdx + 1) % 7;
-    state.energy = Math.min(100, state.energy + 30);
-    playClick(500);
-    const d = DAYS[state.dayIdx];
-    toast(d === "Sun" ? "☀️ Happy Sunday! Visit Church!" : `📅 Now it's ${d}`);
-    updateUI();
-  }
+  function rebuildHome() {
+    while (homeGroup.children.length) homeGroup.remove(homeGroup.children[0]);
 
-  function toggleChristmas() {
-    state.christmas = !state.christmas;
-    playClick(820);
-    if (state.christmas) {
-      state.money += 10000;
-      toast("🎄 Merry Christmas! +₦10,000 holiday gift!");
-    }
-    updateUI();
-  }
+    // Lawn / Driveway pad
+    const yard = new THREE.Mesh(new THREE.BoxGeometry(12, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0x86efac }));
+    yard.position.y = 0.06; homeGroup.add(yard);
 
-  function watchMatch() {
-    if (state.money < 2000) return toast("Need ₦2,000 for ticket!", "#ef4444");
-    state.money -= 2000;
-    const h = Math.floor(Math.random() * 4);
-    const a = Math.floor(Math.random() * 4);
-    document.getElementById("match-status").textContent = "FULL TIME";
-    document.getElementById("match-score").textContent = `HOME ${h} - ${a} AWAY`;
-    const moods = ["What a thriller! Fans are singing!", "Last-minute winner! Amazing atmosphere!", "Tight tactical battle at the stadium."];
-    document.getElementById("match-log").textContent = moods[Math.floor(Math.random() * moods.length)];
-    state.mood = Math.min(100, state.mood + 15);
-    playClick(650);
-    toast("⚽ Great match! +15% Mood");
-    updateUI();
-  }
-
-  function playPenalty() {
-    if (state.energy < 10) return toast("Too tired! Lodge at the Hotel.", "#ef4444");
-    state.energy -= 10;
-    const scored = Math.random() > 0.4;
-    if (scored) {
-      state.money += 15000;
-      state.mood = Math.min(100, state.mood + 12);
-      document.getElementById("match-log").textContent = "GOAL!! Top corner! You won ₦15,000 prize money!";
-      playClick(900);
-      toast("⚽ GOAL! +₦15,000");
+    if (state.houseIdx === 0) {
+      // Starter Bungalow
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5.2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+      wall.position.y = 1.6; wall.castShadow = true; homeGroup.add(wall);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+      roof.position.y = 4.3; roof.rotation.y = Math.PI / 4; roof.castShadow = true; homeGroup.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.15), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      door.position.set(0, 1.0, 2.62); homeGroup.add(door);
+    } else if (state.houseIdx === 1) {
+      // Modern Duplex
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.2, 6.0), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      wall.position.y = 3.1; wall.castShadow = true; homeGroup.add(wall);
+      const accent = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.35, 6.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      accent.position.y = 3.2; homeGroup.add(accent);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.5, 6.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      roof.position.y = 6.45; homeGroup.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.15), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+      door.position.set(0, 1.1, 3.02); homeGroup.add(door);
     } else {
-      document.getElementById("match-log").textContent = "SAVED! The keeper guessed the right way. Try again!";
-      playClick(200);
-      toast("Keeper saved it! Try again", "#ef4444");
+      // Luxury Mansion
+      const main = new THREE.Mesh(new THREE.BoxGeometry(9.5, 7.2, 7.0), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      main.position.y = 3.6; main.castShadow = true; homeGroup.add(main);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.45, 7.4), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+      trim.position.y = 7.35; homeGroup.add(trim);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.5, 7.6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      roof.position.y = 7.75; homeGroup.add(roof);
+      // Pool
+      const pool = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 2.4), new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.1 }));
+      pool.position.set(0, 0.16, 4.9); homeGroup.add(pool);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.15), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+      door.position.set(0, 1.2, 3.52); homeGroup.add(door);
     }
-    updateUI();
   }
 
-  function attendService() {
-    const isSun = DAYS[state.dayIdx] === "Sun";
-    state.mood = Math.min(100, state.mood + (isSun ? 30 : 12));
-    state.blessed = true;
-    playClick(620);
-    document.getElementById("church-log").textContent = isSun
-      ? "Sunday Service was uplifting! You received a Weekly Blessing (+extra gig luck)."
-      : "You attended midweek prayers and feel refreshed.";
-    toast(isSun ? "🙏 Sunday Blessing Activated!" : "🙏 Feeling peaceful!");
-    updateUI();
+  function addBuilding(x, z, w, h, d, color, roofColor = null) {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color }));
+    b.position.y = h / 2; b.castShadow = true; g.add(b);
+    if (roofColor) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.5, d + 0.4), new THREE.MeshStandardMaterial({ color: roofColor }));
+      r.position.y = h + 0.25; g.add(r);
+    }
+    g.position.set(x, 0, z);
+    scene.add(g);
   }
 
-  function giveOffering() {
-    if (state.money < 2000) return toast("Need ₦2,000!", "#ef4444");
-    state.money -= 2000;
-    state.mood = 100;
-    state.blessed = true;
-    playClick(700);
-    document.getElementById("church-log").textContent = "Thank you for your generous offering. Your mood is now 100%!";
-    toast("💛 Offering given! Mood 100%");
-    updateUI();
+  // City Landmarks
+  addBuilding(14, -14, 7, 11, 6, 0xe2e8f0, 0x2563eb);   // Office / Work
+  addBuilding(14, 14, 9, 4.5, 8, 0x16a34a, 0xffffff);    // Stadium & Betting
+  addBuilding(-14, 14, 7.5, 6.5, 6.5, 0xfef3c7, 0xd97706); // Hotel
+  addBuilding(0, -24, 6.5, 5.5, 7.5, 0xf8fafc, 0x991b1b);  // Church
+  addBuilding(26, 0, 10, 4.0, 7, 0xcbd5e1, 0x0ea5e9);    // Airport
+
+  // Trees
+  function addTree(x, z) {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2, 7), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    trunk.position.set(x, 1, z); scene.add(trunk);
+    const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 10), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+    leaves.position.set(x, 2.7, z); leaves.castShadow = true; scene.add(leaves);
+  }
+  [[-22,-6], [-22,6], [8,-22], [-8,-22], [22,12], [-6,22]].forEach(p => addTree(p[0], p[1]));
+
+  const ZONES = [
+    { id: "home",    label: "🏠 Home & Upgrades", x: -14, z: -10, radius: 6.5 },
+    { id: "work",    label: "💼 Work & Office",   x: 14,  z: -10, radius: 6.5 },
+    { id: "stadium", label: "⚽ Stadium & Bet",   x: 14,  z: 10,  radius: 7.0 },
+    { id: "hotel",   label: "🏨 Hotel Lodge",     x: -14, z: 10,  radius: 6.5 },
+    { id: "church",  label: "⛪ Church",          x: 0,   z: -20, radius: 6.5 },
+    { id: "airport", label: "✈️ Airport",         x: 22,  z: 0,   radius: 6.5 }
+  ];
+
+  // Movement
+  function setMove(dir, val) { moveInput[dir] = val; }
+  window.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" || e.key === "w") moveInput.up = true;
+    if (e.key === "ArrowDown" || e.key === "s") moveInput.down = true;
+    if (e.key === "ArrowLeft" || e.key === "a") moveInput.left = true;
+    if (e.key === "ArrowRight" || e.key === "d") moveInput.right = true;
+  });
+  window.addEventListener("keyup", e => {
+    if (e.key === "ArrowUp" || e.key === "w") moveInput.up = false;
+    if (e.key === "ArrowDown" || e.key === "s") moveInput.down = false;
+    if (e.key === "ArrowLeft" || e.key === "a") moveInput.left = false;
+    if (e.key === "ArrowRight" || e.key === "d") moveInput.right = false;
+  });
+
+  function toggleDrive() {
+    if (state.carId === "none") {
+      openModal("garage");
+      return;
+    }
+    inCar = !inCar;
+    avatar.visible = !inCar;
+    if (!inCar) {
+      avatar.position.copy(carGroup.position).add(new THREE.Vector3(2.4, 0, 0));
+    }
+    updateHUD();
+  }
+
+  let clock = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    clock += 0.08;
+
+    const actor = inCar ? carGroup : avatar;
+    const carObj = CARS.find(c => c.id === state.carId) || CARS[0];
+    const speed = inCar ? carObj.speed : 0.24;
+
+    let dx = 0, dz = 0;
+    if (moveInput.up) dz -= 1;
+    if (moveInput.down) dz += 1;
+    if (moveInput.left) dx -= 1;
+    if (moveInput.right) dx += 1;
+
+    if (dx !== 0 || dz !== 0) {
+      const len = Math.hypot(dx, dz);
+      dx /= len; dz /= len;
+      actor.position.x = Math.max(-45, Math.min(45, actor.position.x + dx * speed));
+      actor.position.z = Math.max(-45, Math.min(45, actor.position.z + dz * speed));
+      actor.rotation.y = Math.atan2(dx, dz);
+
+      if (!inCar) {
+        legL.rotation.x = Math.sin(clock * 2.5) * 0.5;
+        legR.rotation.x = -Math.sin(clock * 2.5) * 0.5;
+      }
+    } else if (!inCar) {
+      legL.rotation.x = 0;
+      legR.rotation.x = 0;
+    }
+
+    // Smooth follow camera
+    const camTarget = new THREE.Vector3(actor.position.x, actor.position.y + (inCar ? 10 : 8), actor.position.z + (inCar ? 14 : 11));
+    camera.position.lerp(camTarget, 0.12);
+    camera.lookAt(actor.position.x, actor.position.y + 1.5, actor.position.z);
+
+    // Check nearby zone
+    let found = null;
+    for (const z of ZONES) {
+      if (Math.hypot(actor.position.x - z.x, actor.position.z - z.z) < z.radius) {
+        found = z;
+        break;
+      }
+    }
+    nearbyZone = found;
+    const btn = document.getElementById("action-btn");
+    if (found) {
+      btn.textContent = found.label;
+      btn.style.display = "block";
+    } else {
+      btn.style.display = "none";
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ===================== MODALS & GAMEPLAY =====================
+  function openNearbyModal() {
+    if (nearbyZone) openModal(nearbyZone.id);
+  }
+
+  function closeModal() {
+    document.getElementById("modal-bg").classList.remove("open");
+  }
+
+  function openModal(id) {
+    const title = document.getElementById("modal-title");
+    const desc = document.getElementById("modal-desc");
+    const body = document.getElementById("modal-body");
+    const setHead = (t, d) => {
+      title.innerHTML = `${t} <button class="close-x" onclick="closeModal()">✕</button>`;
+      desc.textContent = d;
+    };
+
+    if (id === "menu") {
+      setHead("🧭 World Menu", "Jump to key features, buy cars, advance the day, or reset.");
+      body.innerHTML = `
+        <div class="m-row">
+          <button class="m-btn" onclick="openModal('home')">🏠 My House</button>
+          <button class="m-btn green" onclick="openModal('garage')">🚗 Car Dealership</button>
+        </div>
+        <div class="m-row">
+          <button class="m-btn amber" onclick="openModal('stadium')">⚽ Bet & Stadium</button>
+          <button class="m-btn dark" onclick="openModal('airport')">✈️ Travel & Village</button>
+        </div>
+        <button class="m-btn" onclick="nextDay()">⏭️ Next Day (${DAYS[state.dayIdx]})</button>
+        <button class="m-btn gray" onclick="resetGame()">🔄 Reset Save</button>
+      `;
+    } else if (id === "home") {
+      const curr = HOUSES[state.houseIdx];
+      const next = HOUSES[state.houseIdx + 1];
+      setHead("🏠 " + curr.name, curr.desc);
+      body.innerHTML = `
+        <div class="info-box">Current Residence: <b>${curr.name}</b></div>
+        <button class="m-btn green" onclick="restAtHome()">😴 Rest at Home (+40 Energy)</button>
+        ${next ? `<button class="m-btn amber" onclick="upgradeHouse()">🏗️ Upgrade to ${next.name} (₦${next.price.toLocaleString()})</button>` : `<div class="info-box">🎉 You own the top-tier Luxury Mansion!</div>`}
+        <button class="m-btn dark" onclick="openModal('garage')">🚗 Open Car Dealership</button>
+      `;
+    } else if (id === "garage") {
+      setHead("🚗 Car Dealership", "Buy a real 3D car to drive faster across the map.");
+      body.innerHTML = CARS.slice(1).map(c => {
+        const owned = state.carId === c.id;
+        return `<button class="m-btn ${owned ? 'green' : ''}" onclick="buyCar('${c.id}')">${owned ? '✅ Driving' : 'Buy'} ${c.name} (₦${c.price.toLocaleString()})</button>`;
+      }).join("");
+    } else if (id === "work") {
+      const mult = LOCATIONS[state.loc].mult;
+      setHead("💼 Office & Work", `Work shifts in ${state.loc} (${mult}x pay rate).`);
+      body.innerHTML = `
+        <button class="m-btn green" onclick="doWork()">💻 Complete Work Shift (-25 Energy)</button>
+        <div class="info-box">Blessing bonus: <b>${state.blessed ? "Active (+25% pay!)" : "Not active (visit Church)"}</b></div>
+      `;
+    } else if (id === "hotel") {
+      setHead("🏨 Hotel Lodge", "Recharge your energy and mood in comfort.");
+      body.innerHTML = `
+        <button class="m-btn" onclick="bookHotel('std')">🛏️ Standard Room — ₦5,000 (+50 Energy)</button>
+        <button class="m-btn amber" onclick="bookHotel('vip')">👑 5-Star Suite — ₦20,000 (Full Energy & Mood)</button>
+      `;
+    } else if (id === "church") {
+      const isSun = DAYS[state.dayIdx] === "Sun";
+      setHead("⛪ Community Church", isSun ? "Happy Sunday! Big blessing available today." : "Pray anytime or return Sunday for maximum bonus.");
+      body.innerHTML = `
+        <button class="m-btn green" onclick="attendChurch()">🙏 Attend Service (+Mood & Work Blessing)</button>
+        <button class="m-btn amber" onclick="giveOffering()">💛 Give Offering (-₦2,000, 100% Mood)</button>
+      `;
+    } else if (id === "stadium") {
+      setHead("⚽ Stadium & High-Risk Betting", "WARNING: You can win big OR lose almost all your money if you aren't careful!");
+      body.innerHTML = `
+        <div class="info-box">Your Cash: <b>₦${state.money.toLocaleString()}</b></div>
+        <input class="bet-input" id="bet-amount" type="number" min="1000" value="${Math.min(10000, Math.max(1000, state.money))}" placeholder="Enter stake (₦)">
+        <div class="m-row">
+          <button class="m-btn gray" onclick="document.getElementById('bet-amount').value=Math.floor(state.money*0.5)">50% Cash</button>
+          <button class="m-btn red" onclick="document.getElementById('bet-amount').value=state.money">🔥 ALL IN</button>
+        </div>
+        <button class="m-btn green" onclick="placeBet('safe')">Safe Pick (1.5x Odds • High Win Chance)</button>
+        <button class="m-btn amber" onclick="placeBet('risky')">Risky Accumulator (3.0x Odds • Tough)</button>
+        <button class="m-btn red" onclick="placeBet('extreme')">Extreme Jackpot (6.0x Odds • Very Dangerous!)</button>
+      `;
+    } else if (id === "airport") {
+      setHead("✈️ Travel & Village", `Currently in ${LOCATIONS[state.loc].flag} ${state.loc}. Visit your village or fly abroad for higher pay.`);
+      body.innerHTML = `
+        <button class="m-btn green" onclick="travelTo('Village')">🏡 Go to Village (₦5,000 • 0.7x Pay)</button>
+        <button class="m-btn" onclick="travelTo('City')">🇳🇬 Return to City (Free • 1.0x Pay)</button>
+        ${!state.hasPassport ? `<button class="m-btn amber" onclick="buyPassport()">📘 Get Passport (₦35,000) to fly abroad</button>` : `
+          <button class="m-btn dark" onclick="travelTo('London')">🇬🇧 Fly to London (₦45,000 • 2.5x Pay)</button>
+          <button class="m-btn dark" onclick="travelTo('Dubai')">🇦🇪 Fly to Dubai (₦60,000 • 3.0x Pay)</button>
+          <button class="m-btn dark" onclick="travelTo('Jakarta')">🇮🇩 Fly to Jakarta (₦50,000 • 2.2x Pay)</button>
+        `}
+      `;
+    }
+
+    document.getElementById("modal-bg").classList.add("open");
+  }
+
+  function restAtHome() {
+    state.energy = Math.min(100, state.energy + 40);
+    state.mood = Math.min(100, state.mood + 10);
+    toast("😴 Rested at home! +40 Energy", "#16a34a");
+    updateHUD(); closeModal();
+  }
+
+  function upgradeHouse() {
+    const next = HOUSES[state.houseIdx + 1];
+    if (!next) return;
+    if (state.money < next.price) return toast("Not enough cash!", "#dc2626");
+    state.money -= next.price;
+    state.houseIdx++;
+    rebuildHome();
+    toast(`🎉 Upgraded to ${next.name}!`, "#16a34a");
+    updateHUD(); closeModal();
+  }
+
+  function buyCar(id) {
+    const c = CARS.find(x => x.id === id);
+    if (!c) return;
+    if (state.carId === id) return toast("Already driving this car!");
+    if (state.money < c.price) return toast("Not enough cash for this car!", "#dc2626");
+    state.money -= c.price;
+    state.carId = id;
+    syncCarModel();
+    carGroup.position.set(avatar.position.x + 2.5, 0, avatar.position.z);
+    toast(`🚗 Bought ${c.name}! Tap Drive to hop in!`, "#16a34a");
+    updateHUD(); closeModal();
   }
 
   function doWork() {
-    if (state.energy < 25) return toast("Low energy! Book a Hotel room.", "#ef4444");
+    if (state.energy < 25) return toast("Too tired! Rest at home or Hotel.", "#dc2626");
     state.energy -= 25;
-    let base = 8000 + Math.floor(Math.random() * 5000);
-    if (state.blessed) base = Math.round(base * 1.25);
-    const earned = Math.round(base * state.payMult);
+    let earned = Math.round((9000 + Math.random() * 6000) * LOCATIONS[state.loc].mult);
+    if (state.blessed) earned = Math.round(earned * 1.25);
     state.money += earned;
-    playClick(680);
-    toast(`💼 Earned ₦${earned.toLocaleString()} in ${state.country}!`);
-    updateUI();
+    toast(`💼 Earned ₦${earned.toLocaleString()}!`, "#16a34a");
+    updateHUD(); closeModal();
   }
 
   function bookHotel(tier) {
     const cost = tier === "vip" ? 20000 : 5000;
-    if (state.money < cost) return toast("Not enough cash for this room!", "#ef4444");
+    if (state.money < cost) return toast("Not enough cash!", "#dc2626");
     state.money -= cost;
-    if (tier === "vip") {
-      state.energy = 100;
-      state.mood = 100;
-      toast("👑 5-Star Suite! Energy & Mood 100%");
+    state.energy = tier === "vip" ? 100 : Math.min(100, state.energy + 50);
+    state.mood = tier === "vip" ? 100 : Math.min(100, state.mood + 15);
+    toast(tier === "vip" ? "👑 5-Star Rest! Full Energy & Mood" : "🛏️ Rested! +50 Energy", "#16a34a");
+    updateHUD(); closeModal();
+  }
+
+  function attendChurch() {
+    state.mood = Math.min(100, state.mood + 30);
+    state.blessed = true;
+    toast("🙏 Blessed! +25% Work Pay bonus active", "#16a34a");
+    updateHUD(); closeModal();
+  }
+
+  function giveOffering() {
+    if (state.money < 2000) return toast("Need ₦2,000!", "#dc2626");
+    state.money -= 2000;
+    state.mood = 100;
+    state.blessed = true;
+    toast("💛 Offering given! Mood 100%", "#16a34a");
+    updateHUD(); closeModal();
+  }
+
+  function placeBet(tier) {
+    const stake = parseInt(document.getElementById("bet-amount").value, 10);
+    if (!stake || stake < 1000) return toast("Minimum bet is ₦1,000", "#dc2626");
+    if (stake > state.money) return toast("You don't have that much cash!", "#dc2626");
+
+    const cfg = tier === "safe" ? { winChance: 0.62, mult: 1.5 }
+              : tier === "risky" ? { winChance: 0.32, mult: 3.0 }
+              : { winChance: 0.14, mult: 6.0 };
+
+    state.money -= stake;
+    if (Math.random() < cfg.winChance) {
+      const payout = Math.round(stake * cfg.mult);
+      state.money += payout;
+      state.mood = Math.min(100, state.mood + 20);
+      toast(`🎉 WON ₦${payout.toLocaleString()}!`, "#16a34a");
     } else {
-      state.energy = Math.min(100, state.energy + 50);
-      state.mood = Math.min(100, state.mood + 10);
-      toast("🛏️ Good rest! +50% Energy");
+      state.mood = Math.max(0, state.mood - 25);
+      toast(`💸 LOST ₦${stake.toLocaleString()}! Tough break.`, "#dc2626");
     }
-    playClick(580);
-    updateUI();
+    updateHUD();
+    openModal("stadium");
   }
 
   function buyPassport() {
-    if (state.money < 35000) return toast("Need ₦35,000 for Passport!", "#ef4444");
+    if (state.money < 35000) return toast("Need ₦35,000 for Passport!", "#dc2626");
     state.money -= 35000;
     state.hasPassport = true;
-    playClick(880);
-    toast("📘 Passport Approved! Flights unlocked!");
-    updateUI();
+    toast("📘 Passport Approved! Flights unlocked", "#16a34a");
+    updateHUD(); openModal("airport");
   }
 
-  function flyTo(country, flag, cost, mult) {
-    if (state.country === country) return toast("You are already here!", "#f59e0b");
-    if (state.money < cost) return toast("Need more cash for flight!", "#ef4444");
-    state.money -= cost;
-    state.country = country;
-    state.flag = flag;
-    state.payMult = mult;
-    state.mood = Math.min(100, state.mood + 20);
-    playClick(760);
-    toast(`✈️ Landed in ${flag} ${country}! (${mult}x pay)`);
-    updateUI();
+  function travelTo(locName) {
+    const info = LOCATIONS[locName];
+    if (!info) return;
+    if (state.loc === locName) return toast("You are already here!", "#f59e0b");
+    if (state.money < info.cost) return toast(`Need ₦${info.cost.toLocaleString()}!`, "#dc2626");
+    state.money -= info.cost;
+    state.loc = locName;
+    scene.background = new THREE.Color(info.sky);
+    scene.fog.color = new THREE.Color(info.sky);
+    groundMat.color.setHex(info.ground);
+    toast(`${info.flag} Arrived in ${locName}!`, "#2563eb");
+    updateHUD(); closeModal();
+  }
+
+  function nextDay() {
+    state.dayIdx = (state.dayIdx + 1) % 7;
+    state.energy = Math.min(100, state.energy + 25);
+    toast(`📅 Now it's ${DAYS[state.dayIdx]}!`, "#2563eb");
+    updateHUD(); closeModal();
   }
 
   function resetGame() {
-    localStorage.removeItem("lifeblocks_v1");
+    localStorage.removeItem("lifeworld_3d_v1");
     state = JSON.parse(JSON.stringify(defaultState));
-    renderPlot();
-    updateUI();
-    toast("Game reset!", "#f59e0b");
+    inCar = false;
+    avatar.visible = true;
+    rebuildHome();
+    syncCarModel();
+    scene.background = new THREE.Color(LOCATIONS[state.loc].sky);
+    scene.fog.color = new THREE.Color(LOCATIONS[state.loc].sky);
+    groundMat.color.setHex(LOCATIONS[state.loc].ground);
+    toast("Game Reset!", "#f59e0b");
+    updateHUD(); closeModal();
   }
 
-  renderPalette();
-  renderPlot();
-  updateUI();
+  // Init
+  rebuildHome();
+  syncCarModel();
+  updateHUD();
+  animate();
 </script>
 
 <script type="module">
-  // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 
-  // Your web app's Firebase configuration
   const firebaseConfig = {
     apiKey: "AIzaSyDLd12CHVCaoOWb3EdRT1bJotXb6Y7-37Q",
     authDomain: "efootball-world-cup.firebaseapp.com",
@@ -808,7 +920,6 @@
     measurementId: "G-E63DJQTZFB"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
 </script>
