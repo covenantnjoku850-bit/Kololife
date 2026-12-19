@@ -18,6 +18,7 @@
     height: 100%;
     overflow: hidden;
     background: #87ceeb;
+    touch-action: none;
   }
   #game-canvas {
     position: fixed;
@@ -47,14 +48,15 @@
     gap: 6px;
   }
   .pill {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    color: #0f172a;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
     border-radius: 999px;
     padding: 6px 12px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
     display: flex;
     align-items: center;
     gap: 5px;
@@ -62,77 +64,83 @@
   }
   .pill.brand {
     background: linear-gradient(135deg, #2563eb, #0ea5e9);
-    color: #fff;
-    letter-spacing: 0.4px;
+    border: none;
+    letter-spacing: 0.5px;
   }
   .stats-bar {
     display: flex;
-    gap: 6px;
-    overflow-x: auto;
+    gap: 5px;
+    flex-wrap: wrap;
     pointer-events: auto;
   }
   .stat-pill {
-    background: rgba(255,255,255,0.92);
-    color: #0f172a;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(8px);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.16);
     border-radius: 12px;
-    padding: 5px 10px;
-    font-size: 0.72rem;
+    padding: 4px 9px;
+    font-size: 0.7rem;
     font-weight: 800;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
     white-space: nowrap;
   }
-  .stat-pill span { color: #16a34a; }
-  .stat-pill.energy span { color: #2563eb; }
-  .stat-pill.mood span { color: #d97706; }
+  .stat-pill span { color: #4ade80; }
+  .stat-pill.energy span { color: #60a5fa; }
+  .stat-pill.mood span { color: #fbbf24; }
+  .stat-pill.cam-active { background: #7c3aed; border-color: #c4b5fd; color: #fff; }
 
   /* Context Action Button */
   #action-btn {
     position: fixed;
-    bottom: 148px;
+    bottom: 158px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 12;
     background: linear-gradient(135deg, #f59e0b, #ea580c);
     color: #fff;
-    border: 3px solid #fff;
+    border: 2px solid #fff;
     border-radius: 999px;
-    padding: 11px 22px;
-    font-size: 0.9rem;
+    padding: 10px 20px;
+    font-size: 0.86rem;
     font-weight: 900;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
     display: none;
     cursor: pointer;
+    white-space: nowrap;
     animation: bounce 1.2s infinite;
   }
   @keyframes bounce {
     0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(-5px); }
+    50% { transform: translateX(-50%) translateY(-4px); }
   }
 
   /* Toast */
   #toast {
     position: fixed;
-    top: 96px;
+    top: 98px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 30;
     background: #0f172a;
     color: #fff;
-    padding: 9px 18px;
+    padding: 8px 16px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     display: none;
     white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Bottom Controls */
   .controls {
     position: fixed;
-    bottom: 16px;
-    left: 14px;
-    right: 14px;
+    bottom: 14px;
+    left: 12px;
+    right: 12px;
     z-index: 11;
     display: flex;
     justify-content: space-between;
@@ -141,24 +149,23 @@
   }
   .dpad {
     display: grid;
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
     gap: 4px;
     pointer-events: auto;
   }
   .dpad button {
-    border: none;
+    border: 1px solid rgba(255,255,255,0.4);
     border-radius: 14px;
-    background: rgba(255,255,255,0.86);
-    color: #0f172a;
-    font-size: 1.15rem;
+    background: rgba(15,23,42,0.6);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 1.05rem;
     font-weight: 900;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.22);
     cursor: pointer;
   }
   .dpad button:active {
     background: #2563eb;
-    color: #fff;
     transform: scale(0.94);
   }
   .dpad .empty { visibility: hidden; }
@@ -166,32 +173,39 @@
   .quick-actions {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     pointer-events: auto;
   }
+  .zoom-row {
+    display: flex;
+    gap: 6px;
+  }
   .round-btn {
-    border: 2px solid #fff;
-    border-radius: 16px;
-    padding: 10px 14px;
-    font-size: 0.78rem;
+    border: 1.5px solid rgba(255,255,255,0.65);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 0.74rem;
     font-weight: 900;
     color: #fff;
-    background: rgba(15, 23, 42, 0.86);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     justify-content: center;
   }
   .round-btn.drive { background: #16a34a; }
   .round-btn.map { background: #2563eb; }
+  .round-btn.cam { background: #7c3aed; }
+  .round-btn.small { padding: 8px 11px; flex: 1; }
 
   /* Modal Sheet */
   .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(15,23,42,0.55);
+    background: rgba(15,23,42,0.58);
     backdrop-filter: blur(4px);
     z-index: 25;
     display: none;
@@ -208,11 +222,11 @@
     color: #0f172a;
     border-radius: 24px 24px 0 0;
     padding: 18px 16px 26px;
-    box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.35);
   }
   .modal h2 {
     margin: 0 0 4px;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -221,36 +235,37 @@
     background: #e2e8f0;
     border: none;
     border-radius: 999px;
-    width: 32px;
-    height: 32px;
-    font-size: 1rem;
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
     font-weight: 900;
     cursor: pointer;
   }
   .modal p.desc {
     margin: 0 0 12px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #475569;
     line-height: 1.4;
   }
   .m-btn {
     width: 100%;
     border: none;
-    border-radius: 14px;
-    padding: 12px;
-    font-size: 0.9rem;
+    border-radius: 13px;
+    padding: 11px;
+    font-size: 0.86rem;
     font-weight: 800;
     color: #fff;
     background: #2563eb;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
     cursor: pointer;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.16);
   }
   .m-btn:active { transform: translateY(2px); }
   .m-btn.green { background: #16a34a; }
   .m-btn.amber { background: #f59e0b; color: #0f172a; }
   .m-btn.red { background: #dc2626; }
   .m-btn.dark { background: #0f172a; }
+  .m-btn.purple { background: #7c3aed; }
   .m-btn.gray { background: #64748b; }
   .m-row {
     display: grid;
@@ -260,17 +275,17 @@
   .info-box {
     background: #f1f5f9;
     border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 0.8rem;
-    margin-bottom: 10px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    margin-bottom: 9px;
     border: 1px solid #cbd5e1;
   }
   .bet-input {
     width: 100%;
-    padding: 11px;
+    padding: 10px;
     border-radius: 12px;
     border: 2px solid #cbd5e1;
-    font-size: 1rem;
+    font-size: 0.96rem;
     font-weight: 800;
     margin-bottom: 8px;
     color: #0f172a;
@@ -281,8 +296,8 @@
     margin-bottom: 10px;
   }
   .swatch {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 999px;
     border: 3px solid #cbd5e1;
     cursor: pointer;
@@ -300,10 +315,11 @@
     <div class="pill" id="loc-pill">🇳🇬 City • Mon</div>
   </div>
   <div class="stats-bar">
-    <div class="stat-pill">Cash: <span id="hud-cash">₦50,000</span></div>
+    <div class="stat-pill">Cash: <span id="hud-cash">₦100,000</span></div>
     <div class="stat-pill energy">Energy: <span id="hud-energy">100%</span></div>
     <div class="stat-pill mood">Mood: <span id="hud-mood">85%</span></div>
     <div class="stat-pill">Home: <span id="hud-home">Bungalow</span></div>
+    <div class="stat-pill" id="hud-mode" style="display:none;">Mode</div>
   </div>
 </div>
 
@@ -325,6 +341,11 @@
   </div>
 
   <div class="quick-actions">
+    <div class="zoom-row">
+      <button class="round-btn small" onclick="adjustZoom(-3)">➕</button>
+      <button class="round-btn small" onclick="adjustZoom(3)">➖</button>
+    </div>
+    <button class="round-btn cam" id="cam-btn" onclick="toggleFreeCam()">🎥 Free Cam</button>
     <button class="round-btn drive" id="drive-btn" onclick="toggleDrive()">🚗 Drive</button>
     <button class="round-btn map" onclick="openModal('menu')">🧭 World</button>
   </div>
@@ -345,26 +366,36 @@
 <script>
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const HOUSES = [
-    { id: 0, name: "Starter Bungalow", price: 0, desc: "Cozy 1-floor bungalow with a clean yard." },
-    { id: 1, name: "Modern Duplex", price: 150000, desc: "2-story duplex with balcony and attached garage pad." },
-    { id: 2, name: "Luxury Mansion", price: 450000, desc: "Grand white mansion, pool, and executive garage." }
+    { id: 0, name: "Starter Plot", price: 0, desc: "Roofless concrete bungalow plot ready for builders & fixtures." },
+    { id: 1, name: "Modern Duplex", price: 150000, desc: "Wider roofless layout with tiled rooms and garage pad." },
+    { id: 2, name: "Luxury Mansion", price: 450000, desc: "Grand roofless estate with pool, courtyard & extra rooms." }
+  ];
+  const FIXTURES_LIST = [
+    { id: "bed",       name: "🛏️ King Bed",         price: 12000, desc: "Sleep inside your house & recover energy." },
+    { id: "sofa",      name: "🛋️ Living Room Sofa", price: 15000, desc: "Boosts comfort & mood at home." },
+    { id: "tv",        name: "📺 Smart TV & Stand", price: 18000, desc: "Entertainment setup in the living room." },
+    { id: "dining",    name: "🍽️ Dining Table Set", price: 10000, desc: "Wooden dining table & chairs." },
+    { id: "fridge",    name: "🧊 Kitchen Fridge",   price: 20000, desc: "Modern double-door refrigerator." },
+    { id: "wardrobe",  name: "🚪 Wardrobe Closet",  price: 11000, desc: "Bedroom storage cabinet." },
+    { id: "generator", name: "⚡ Power Generator",  price: 25000, desc: "Lagos compound backup generator." },
+    { id: "tank",      name: "💧 Overhead Tank",    price: 14000, desc: "Water tank on steel stand outside." }
   ];
   const CARS = [
-    { id: "none", name: "No Car", price: 0, color: 0x64748b, speed: 0.24 },
-    { id: "sedan", name: "Toyota Sedan", price: 65000, color: 0x2563eb, speed: 0.42 },
-    { id: "suv", name: "Luxury SUV", price: 180000, color: 0x111827, speed: 0.50 },
+    { id: "none",   name: "No Car",         price: 0,      color: 0x64748b, speed: 0.24 },
+    { id: "sedan",  name: "Toyota Sedan",   price: 65000,  color: 0x2563eb, speed: 0.42 },
+    { id: "suv",    name: "Luxury SUV",     price: 180000, color: 0x111827, speed: 0.50 },
     { id: "sports", name: "Red Sports Car", price: 380000, color: 0xdc2626, speed: 0.62 }
   ];
   const LOCATIONS = {
-    City:    { flag: "🇳🇬", mult: 1.0, sky: 0x7dd3fc, ground: 0x4ade80, road: 0x334155, cost: 0 },
-    Village: { flag: "🏡", mult: 0.7, sky: 0xbae6fd, ground: 0x22c55e, road: 0x92400e, cost: 5000 },
-    London:  { flag: "🇬🇧", mult: 2.5, sky: 0x94a3b8, ground: 0x4b9e6e, road: 0x1e293b, cost: 45000 },
-    Dubai:   { flag: "🇦🇪", mult: 3.0, sky: 0xfde68a, ground: 0xe6c387, road: 0x334155, cost: 60000 },
-    Jakarta: { flag: "🇮🇩", mult: 2.2, sky: 0x67e8f9, ground: 0x34d399, road: 0x334155, cost: 50000 }
+    City:    { flag: "🇳🇬", label: "Lagos, Nigeria", mult: 1.0, sky: 0x7dd3fc, ground: 0x4ade80, road: 0x334155, cost: 0 },
+    Village: { flag: "🏡", label: "Village",        mult: 0.7, sky: 0xbae6fd, ground: 0x22c55e, road: 0x92400e, cost: 5000 },
+    London:  { flag: "🇬🇧", label: "London, UK",     mult: 2.5, sky: 0x94a3b8, ground: 0x4b9e6e, road: 0x1e293b, cost: 45000 },
+    Dubai:   { flag: "🇦🇪", label: "Dubai, UAE",     mult: 3.0, sky: 0xfde68a, ground: 0xe6c387, road: 0x334155, cost: 60000 },
+    Jakarta: { flag: "🇮🇩", label: "Jakarta, ID",    mult: 2.2, sky: 0x67e8f9, ground: 0x34d399, road: 0x334155, cost: 50000 }
   };
 
   let defaultState = {
-    money: 50000,
+    money: 100000,
     energy: 100,
     mood: 85,
     dayIdx: 0,
@@ -375,11 +406,20 @@
     blessed: false,
     shirtColor: 0x2563eb,
     skinColor: 0x8d5524,
-    muted: false
+    muted: false,
+    fixtures: ["bed"], // Start with a bed so player can sleep immediately
+    buildersActive: false,
+    wallLevel: 1
   };
 
-  let state = JSON.parse(localStorage.getItem("kololife_3d_v1")) || defaultState;
+  let state = JSON.parse(localStorage.getItem("kololife_3d_v2")) || defaultState;
   let inCar = false;
+  let isSleeping = false;
+  let isSittingWork = false;
+  let freeCam = false;
+  let camZoom = 12;
+  let camPanOffset = new THREE.Vector3(0, 0, 0);
+  let flightState = { active: false, dest: null, phase: 0 };
   let nearbyZone = null;
   const moveInput = { up: false, down: false, left: false, right: false };
 
@@ -418,7 +458,7 @@
   }
 
   function save() {
-    localStorage.setItem("kololife_3d_v1", JSON.stringify(state));
+    localStorage.setItem("kololife_3d_v2", JSON.stringify(state));
   }
 
   function toast(msg, color = "#0f172a") {
@@ -427,17 +467,37 @@
     t.style.background = color;
     t.style.display = "block";
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.style.display = "none", 2400);
+    window._toastTimer = setTimeout(() => t.style.display = "none", 2600);
   }
 
   function updateHUD() {
     document.getElementById("hud-cash").textContent = "₦" + state.money.toLocaleString();
     document.getElementById("hud-energy").textContent = state.energy + "%";
     document.getElementById("hud-mood").textContent = state.mood + "%";
-    document.getElementById("hud-home").textContent = HOUSES[state.houseIdx].name.split(" ")[1] || "Home";
+    document.getElementById("hud-home").textContent = HOUSES[state.houseIdx].name.split(" ")[1] || "Plot";
     const info = LOCATIONS[state.loc];
     document.getElementById("loc-pill").textContent = `${info.flag} ${state.loc} • ${DAYS[state.dayIdx]}`;
     document.getElementById("drive-btn").textContent = inCar ? "🚶 Exit Car" : "🚗 Drive";
+    const camBtn = document.getElementById("cam-btn");
+    camBtn.textContent = freeCam ? "🎯 Follow" : "🎥 Free Cam";
+    camBtn.style.background = freeCam ? "#ea580c" : "#7c3aed";
+
+    const modePill = document.getElementById("hud-mode");
+    if (isSleeping) {
+      modePill.textContent = "😴 Sleeping (Cam Free!)";
+      modePill.style.display = "block";
+      modePill.className = "stat-pill cam-active";
+    } else if (isSittingWork) {
+      modePill.textContent = "💼 Working at Desk";
+      modePill.style.display = "block";
+      modePill.className = "stat-pill cam-active";
+    } else if (freeCam) {
+      modePill.textContent = "🎥 Free Look";
+      modePill.style.display = "block";
+      modePill.className = "stat-pill cam-active";
+    } else {
+      modePill.style.display = "none";
+    }
     save();
   }
 
@@ -450,32 +510,31 @@
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(LOCATIONS[state.loc].sky);
-  scene.fog = new THREE.Fog(LOCATIONS[state.loc].sky, 35, 95);
+  scene.fog = new THREE.Fog(LOCATIONS[state.loc].sky, 38, 120);
 
-  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 240);
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff7ed, 1.0);
-  sun.position.set(22, 35, 20);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.95));
+  const sun = new THREE.DirectionalLight(0xfff7ed, 1.05);
+  sun.position.set(24, 38, 22);
   sun.castShadow = true;
   scene.add(sun);
 
   const groundMat = new THREE.MeshStandardMaterial({ color: LOCATIONS[state.loc].ground, roughness: 0.95 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), groundMat);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
   const roadMat = new THREE.MeshStandardMaterial({ color: LOCATIONS[state.loc].road, roughness: 0.85 });
-  const roadH = new THREE.Mesh(new THREE.PlaneGeometry(120, 6.5), roadMat);
+  const roadH = new THREE.Mesh(new THREE.PlaneGeometry(140, 6.5), roadMat);
   roadH.rotation.x = -Math.PI / 2; roadH.position.y = 0.02; scene.add(roadH);
 
-  const roadV = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 120), roadMat);
+  const roadV = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 140), roadMat);
   roadV.rotation.x = -Math.PI / 2; roadV.position.y = 0.03; scene.add(roadV);
 
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-  for (let i = -50; i <= 50; i += 6) {
+  for (let i = -54; i <= 54; i += 6) {
     const d1 = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.25), dashMat);
     d1.rotation.x = -Math.PI / 2; d1.position.set(i, 0.04, 0); scene.add(d1);
     const d2 = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.5), dashMat);
@@ -488,38 +547,33 @@
   const shirtMat = new THREE.MeshStandardMaterial({ color: state.shirtColor });
   const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
 
-  const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.42, 1.1, 12), shirtMat);
-  bodyMesh.position.y = 1.4; bodyMesh.castShadow = true; avatar.add(bodyMesh);
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), skinMat);
-  headMesh.position.y = 2.35; headMesh.castShadow = true; avatar.add(headMesh);
-  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.41, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-  hairMesh.position.y = 2.4; avatar.add(hairMesh);
-  const legGeo = new THREE.CylinderGeometry(0.16, 0.14, 0.85, 8);
-  const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.2, 0.45, 0); legL.castShadow = true;
-  const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.2, 0.45, 0); legR.castShadow = true;
+  const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.4, 1.05, 12), shirtMat);
+  bodyMesh.position.y = 1.35; bodyMesh.castShadow = true; avatar.add(bodyMesh);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), skinMat);
+  headMesh.position.y = 2.25; headMesh.castShadow = true; avatar.add(headMesh);
+  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.39, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+  hairMesh.position.y = 2.3; avatar.add(hairMesh);
+  const legGeo = new THREE.CylinderGeometry(0.15, 0.13, 0.85, 8);
+  const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.18, 0.42, 0); legL.castShadow = true;
+  const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.18, 0.42, 0); legR.castShadow = true;
   avatar.add(legL, legR);
-  avatar.position.set(0, 0, 8);
+  avatar.position.set(-14, 0, -9);
   scene.add(avatar);
 
-  // Player Car with headlights
+  // Player Car
   const carGroup = new THREE.Group();
   const carBodyMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.4, roughness: 0.3 });
   const carChassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 4.2), carBodyMat);
   carChassis.position.y = 0.65; carChassis.castShadow = true; carGroup.add(carChassis);
   const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.65, 2.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.2, roughness: 0.2 }));
   carCabin.position.set(0, 1.3, -0.2); carCabin.castShadow = true; carGroup.add(carCabin);
-  const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-  [-0.7, 0.7].forEach(hx => {
-    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.12), hlMat);
-    hl.position.set(hx, 0.68, 2.12); carGroup.add(hl);
-  });
   const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 12);
   const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
   [[-1.08, 0.36, 1.3], [1.08, 0.36, 1.3], [-1.08, 0.36, -1.3], [1.08, 0.36, -1.3]].forEach(p => {
     const w = new THREE.Mesh(wheelGeo, wheelMat);
     w.rotation.z = Math.PI / 2; w.position.set(...p); carGroup.add(w);
   });
-  carGroup.position.set(5, 0, 8);
+  carGroup.position.set(-7, 0, -9);
   carGroup.visible = state.carId !== "none";
   scene.add(carGroup);
 
@@ -529,126 +583,285 @@
     carBodyMat.color.setHex(c.color);
   }
 
-  // Real Houses Builder with Garage Pad
-  const homeGroup = new THREE.Group();
-  homeGroup.position.set(-14, 0, -14);
-  scene.add(homeGroup);
-
-  function rebuildHome() {
-    while (homeGroup.children.length) homeGroup.remove(homeGroup.children[0]);
-    const yard = new THREE.Mesh(new THREE.BoxGeometry(12, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0x86efac }));
-    yard.position.y = 0.06; homeGroup.add(yard);
-
-    if (state.houseIdx === 0) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5.2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
-      wall.position.y = 1.6; wall.castShadow = true; homeGroup.add(wall);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
-      roof.position.y = 4.3; roof.rotation.y = Math.PI / 4; roof.castShadow = true; homeGroup.add(roof);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.15), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      door.position.set(0, 1.0, 2.62); homeGroup.add(door);
-    } else if (state.houseIdx === 1) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.2, 6.0), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      wall.position.y = 3.1; wall.castShadow = true; homeGroup.add(wall);
-      const accent = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.35, 6.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-      accent.position.y = 3.2; homeGroup.add(accent);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.5, 6.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      roof.position.y = 6.45; homeGroup.add(roof);
-      const garage = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 4.2), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-      garage.position.set(5.2, 0.1, 1.5); homeGroup.add(garage);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.15), new THREE.MeshStandardMaterial({ color: 0x92400e }));
-      door.position.set(0, 1.1, 3.02); homeGroup.add(door);
-    } else {
-      const main = new THREE.Mesh(new THREE.BoxGeometry(9.5, 7.2, 7.0), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-      main.position.y = 3.6; main.castShadow = true; homeGroup.add(main);
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.45, 7.4), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-      trim.position.y = 7.35; homeGroup.add(trim);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.5, 7.6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-      roof.position.y = 7.75; homeGroup.add(roof);
-      const pool = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 2.4), new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.1 }));
-      pool.position.set(0, 0.16, 4.9); homeGroup.add(pool);
-      const garage = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.16, 4.8), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-      garage.position.set(6.4, 0.1, 1.2); homeGroup.add(garage);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.15), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
-      door.position.set(0, 1.2, 3.52); homeGroup.add(door);
-    }
-  }
-
-  // Floating 3D Waypoint Labels
+  // ===================== HELPER: ROOFLESS OPEN-TOP ROOMS =====================
   function addLabelSprite(text, x, y, z) {
     const c = document.createElement("canvas");
     c.width = 256; c.height = 64;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "rgba(15,23,42,0.82)";
+    ctx.fillStyle = "rgba(15,23,42,0.86)";
     ctx.beginPath();
     ctx.roundRect(8, 8, 240, 48, 20);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 24px sans-serif";
+    ctx.font = "bold 22px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, 128, 32);
     const tex = new THREE.CanvasTexture(c);
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-    const sp = new THREE.Sprite(mat);
-    sp.scale.set(6.5, 1.6, 1);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sp.scale.set(7.0, 1.7, 1);
     sp.position.set(x, y, z);
     scene.add(sp);
   }
 
-  function addBuilding(x, z, w, h, d, color, roofColor = null, label = "") {
-    const g = new THREE.Group();
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color }));
-    b.position.y = h / 2; b.castShadow = true; g.add(b);
-    if (roofColor) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.5, d + 0.4), new THREE.MeshStandardMaterial({ color: roofColor }));
-      r.position.y = h + 0.25; g.add(r);
+  function createOpenWallBox(group, w, d, h, wallColor, floorColor, doorFront = true) {
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, d), new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.9 }));
+    floor.position.y = 0.08; floor.receiveShadow = true; group.add(floor);
+    const mat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.8 });
+    const t = 0.35;
+    // Back wall
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mat);
+    back.position.set(0, h/2, -d/2); back.castShadow = true; group.add(back);
+    // Left wall
+    const left = new THREE.Mesh(new THREE.BoxGeometry(t, h, d), mat);
+    left.position.set(-w/2, h/2, 0); left.castShadow = true; group.add(left);
+    // Right wall
+    const right = new THREE.Mesh(new THREE.BoxGeometry(t, h, d), mat);
+    right.position.set(w/2, h/2, 0); right.castShadow = true; group.add(right);
+    // Front wall with wide opening so you can walk in & see inside
+    if (doorFront) {
+      const segW = (w - 3.0) / 2;
+      if (segW > 0.4) {
+        const fL = new THREE.Mesh(new THREE.BoxGeometry(segW, h, t), mat);
+        fL.position.set(-w/2 + segW/2, h/2, d/2); fL.castShadow = true; group.add(fL);
+        const fR = new THREE.Mesh(new THREE.BoxGeometry(segW, h, t), mat);
+        fR.position.set(w/2 - segW/2, h/2, d/2); fR.castShadow = true; group.add(fR);
+      }
     }
-    g.position.set(x, 0, z);
-    scene.add(g);
-    if (label) addLabelSprite(label, x, h + 2.6, z);
   }
 
-  addLabelSprite("HOME", -14, 9.2, -14);
-  addBuilding(14, -14, 7, 11, 6, 0xe2e8f0, 0x2563eb, "WORK");
-  addBuilding(14, 14, 9, 4.5, 8, 0x16a34a, 0xffffff, "STADIUM & BET");
-  addBuilding(-14, 14, 7.5, 6.5, 6.5, 0xfef3c7, 0xd97706, "HOTEL");
-  addBuilding(0, -24, 6.5, 5.5, 7.5, 0xf8fafc, 0x991b1b, "CHURCH");
-  addBuilding(26, 0, 10, 4.0, 7, 0xcbd5e1, 0x0ea5e9, "AIRPORT");
+  // ===================== PLAYER HOME (ROOFLESS + BUILDERS + FIXTURES) =====================
+  const homeGroup = new THREE.Group();
+  homeGroup.position.set(-14, 0, -14);
+  scene.add(homeGroup);
+
+  const builderNPCs = [];
+
+  function rebuildHome() {
+    while (homeGroup.children.length) homeGroup.remove(homeGroup.children[0]);
+    builderNPCs.length = 0;
+
+    const sizeW = state.houseIdx === 0 ? 10 : state.houseIdx === 1 ? 12.5 : 15;
+    const sizeD = state.houseIdx === 0 ? 8.5 : state.houseIdx === 1 ? 10 : 12;
+    const wallH = 2.0 + state.houseIdx * 0.45;
+    const wallCol = state.houseIdx === 0 ? 0xd6d3d1 : state.houseIdx === 1 ? 0xf1f5f9 : 0xfef3c7;
+    const floorCol = state.houseIdx === 0 ? 0xe5e7eb : 0xfef9c3;
+
+    // Compound yard
+    const yard = new THREE.Mesh(new THREE.BoxGeometry(sizeW + 4.5, 0.1, sizeD + 4.5), new THREE.MeshStandardMaterial({ color: 0xa8a29e }));
+    yard.position.y = 0.04; yard.receiveShadow = true; homeGroup.add(yard);
+
+    createOpenWallBox(homeGroup, sizeW, sizeD, wallH, wallCol, floorCol, true);
+
+    // Interior divider wall
+    const div = new THREE.Mesh(new THREE.BoxGeometry(0.25, wallH * 0.8, sizeD * 0.52), new THREE.MeshStandardMaterial({ color: wallCol }));
+    div.position.set(0, wallH * 0.4, -sizeD * 0.22); homeGroup.add(div);
+
+    // Pool for Mansion
+    if (state.houseIdx === 2) {
+      const pool = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.1 }));
+      pool.position.set(0, 0.14, sizeD/2 + 2.0); homeGroup.add(pool);
+    }
+
+    // Fixtures inside the roofless home
+    const f = state.fixtures || [];
+    if (f.includes("bed")) {
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.65, 3.0), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+      bed.position.set(-sizeW/2 + 2.0, 0.4, -sizeD/2 + 2.2); homeGroup.add(bed);
+      const sheet = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 2.6), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+      sheet.position.set(-sizeW/2 + 2.0, 0.78, -sizeD/2 + 2.3); homeGroup.add(sheet);
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.2, 0.6), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      pillow.position.set(-sizeW/2 + 2.0, 0.9, -sizeD/2 + 1.2); homeGroup.add(pillow);
+    }
+    if (f.includes("wardrobe")) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.1, 0.8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      w.position.set(-sizeW/2 + 1.4, 1.1, sizeD/2 - 1.2); homeGroup.add(w);
+    }
+    if (f.includes("sofa")) {
+      const sofa = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.85, 1.2), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      sofa.position.set(sizeW/2 - 2.3, 0.5, -0.5); homeGroup.add(sofa);
+    }
+    if (f.includes("tv")) {
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 0.7), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      stand.position.set(sizeW/2 - 2.3, 0.35, -sizeD/2 + 0.9); homeGroup.add(stand);
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      screen.position.set(sizeW/2 - 2.3, 1.15, -sizeD/2 + 0.85); homeGroup.add(screen);
+    }
+    if (f.includes("dining")) {
+      const tbl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.75, 1.4), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+      tbl.position.set(sizeW/2 - 2.3, 0.45, sizeD/2 - 2.0); homeGroup.add(tbl);
+    }
+    if (f.includes("fridge")) {
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.9, 0.9), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4 }));
+      fr.position.set(1.1, 1.0, -sizeD/2 + 0.9); homeGroup.add(fr);
+    }
+    if (f.includes("generator")) {
+      const gen = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.0), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      gen.position.set(-sizeW/2 - 1.2, 0.55, sizeD/2 - 1.0); homeGroup.add(gen);
+    }
+    if (f.includes("tank")) {
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.2, 1.3), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      stand.position.set(sizeW/2 + 1.2, 1.1, -sizeD/2 + 1.0); homeGroup.add(stand);
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.2, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      tank.position.set(sizeW/2 + 1.2, 2.8, -sizeD/2 + 1.0); homeGroup.add(tank);
+    }
+
+    // Active Builders walking around the plot
+    if (state.buildersActive) {
+      [[-2.5, 1.5], [2.5, 0.5], [0, -2.5]].forEach((pos, idx) => {
+        const b = new THREE.Group();
+        const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.0, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+        vest.position.y = 0.85; b.add(vest);
+        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        helmet.position.y = 1.55; b.add(helmet);
+        b.position.set(pos[0], 0.1, pos[1]);
+        b.userData = { baseX: pos[0], phase: idx * 2 };
+        homeGroup.add(b);
+        builderNPCs.push(b);
+      });
+    }
+  }
+  addLabelSprite("HOME (ROOFLESS)", -14, 5.2, -14);
+
+  // ===================== ROOFLESS WORKPLACE =====================
+  const workGroup = new THREE.Group();
+  workGroup.position.set(14, 0, -14);
+  createOpenWallBox(workGroup, 11, 9, 2.5, 0xe2e8f0, 0xf8fafc, true);
+  // Desks, chairs & monitors
+  [-3, 0, 3].forEach(dx => {
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.75, 1.1), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    desk.position.set(dx, 0.45, -1.8); workGroup.add(desk);
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    mon.position.set(dx, 1.1, -2.1); workGroup.add(mon);
+    const chair = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.7), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
+    chair.position.set(dx, 0.35, -0.7); workGroup.add(chair);
+  });
+  scene.add(workGroup);
+  addLabelSprite("WORKPLACE", 14, 4.8, -14);
+
+  // ===================== ROOFLESS HOTEL =====================
+  const hotelGroup = new THREE.Group();
+  hotelGroup.position.set(-14, 0, 14);
+  createOpenWallBox(hotelGroup, 11, 9, 2.6, 0xfef3c7, 0xfffbeb, true);
+  [[-3.2, -1.8], [3.2, -1.8]].forEach(p => {
+    const hbed = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.65, 2.8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    hbed.position.set(p[0], 0.4, p[1]); hotelGroup.add(hbed);
+  });
+  const reception = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 0.9), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+  reception.position.set(0, 0.55, 2.0); hotelGroup.add(reception);
+  scene.add(hotelGroup);
+  addLabelSprite("HOTEL", -14, 4.8, 14);
+
+  // ===================== ROOFLESS STADIUM & BETTING HOUSE =====================
+  const betGroup = new THREE.Group();
+  betGroup.position.set(14, 0, 14);
+  createOpenWallBox(betGroup, 11.5, 9.5, 2.4, 0xdcfce7, 0xf0fdf4, true);
+  [-3, 0, 3].forEach(bx => {
+    const tv = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    tv.position.set(bx, 1.6, -4.4); betGroup.add(tv);
+    const tbl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 1.0), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    tbl.position.set(bx, 0.45, 0.8); betGroup.add(tbl);
+  });
+  scene.add(betGroup);
+  addLabelSprite("BETTING HOUSE", 14, 4.8, 14);
+
+  // ===================== AIRPORT & MOVING PLANE =====================
+  const airportGroup = new THREE.Group();
+  airportGroup.position.set(28, 0, 0);
+  const runway = new THREE.Mesh(new THREE.BoxGeometry(12, 0.12, 42), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+  runway.position.set(4, 0.05, 0); airportGroup.add(runway);
+  createOpenWallBox(airportGroup, 8, 10, 2.4, 0xcbd5e1, 0xe2e8f0, true);
+  scene.add(airportGroup);
+  addLabelSprite("AIRPORT", 28, 4.8, 0);
+
+  // 3D Airplane
+  const planeGroup = new THREE.Group();
+  const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 9.5, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  fuselage.rotation.x = Math.PI / 2; fuselage.position.y = 2.0; planeGroup.add(fuselage);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
+  nose.rotation.x = -Math.PI / 2; nose.position.set(0, 2.0, -5.8); planeGroup.add(nose);
+  const wings = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.18, 2.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+  wings.position.set(0, 1.8, -0.5); planeGroup.add(wings);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.6, 1.8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+  tail.position.set(0, 3.2, 3.8); planeGroup.add(tail);
+  planeGroup.position.set(32, 0, 8);
+  scene.add(planeGroup);
+
+  // Church (Roofless too)
+  const churchGroup = new THREE.Group();
+  churchGroup.position.set(0, 0, -24);
+  createOpenWallBox(churchGroup, 8, 8, 2.8, 0xf8fafc, 0xfef3c7, true);
+  scene.add(churchGroup);
+  addLabelSprite("CHURCH", 0, 4.8, -24);
+
+  // Destination Country Props Group (switches when flying abroad!)
+  const countryProps = new THREE.Group();
+  scene.add(countryProps);
+  function rebuildCountryProps() {
+    while (countryProps.children.length) countryProps.remove(countryProps.children[0]);
+    if (state.loc === "London") {
+      // Red double-decker bus props & brick vibe
+      [-10, 10].forEach(z => {
+        const bus = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.4, 5.5), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+        bus.position.set(-2.0, 1.7, z); countryProps.add(bus);
+      });
+    } else if (state.loc === "Dubai") {
+      // Tall golden towers
+      [[-28, -26], [30, -26]].forEach(p => {
+        const t = new THREE.Mesh(new THREE.BoxGeometry(6, 26, 6), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5 }));
+        t.position.set(p[0], 13, p[1]); countryProps.add(t);
+      });
+    } else if (state.loc === "City") {
+      // Yellow Lagos Danfo Bus prop
+      const danfo = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.1, 4.8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      danfo.position.set(2.0, 1.05, 8); countryProps.add(danfo);
+    }
+  }
 
   // Trees
   function addTree(x, z) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2, 7), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-    trunk.position.set(x, 1, z); scene.add(trunk);
-    const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 10), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-    leaves.position.set(x, 2.7, z); leaves.castShadow = true; scene.add(leaves);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2.2, 7), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    trunk.position.set(x, 1.1, z); scene.add(trunk);
+    const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+    leaves.position.set(x, 3.0, z); scene.add(leaves);
   }
-  [[-22,-6], [-22,6], [8,-22], [-8,-22], [22,12], [-6,22]].forEach(p => addTree(p[0], p[1]));
-
-  // NPCs & Traffic
-  const npcs = [];
-  [0xf59e0b, 0xec4899, 0x10b981, 0x6366f1].forEach((col, i) => {
-    const n = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.8, 10), new THREE.MeshStandardMaterial({ color: col }));
-    n.position.set(-18 + i * 11, 0.9, i % 2 === 0 ? 4.4 : -4.4);
-    n.userData = { dir: i % 2 === 0 ? 1 : -1, speed: 0.04 + i * 0.01 };
-    scene.add(n);
-    npcs.push(n);
-  });
-
-  const trafficCar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.1, 3.8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-  trafficCar.position.set(-35, 0.6, -1.6);
-  trafficCar.rotation.y = Math.PI / 2;
-  scene.add(trafficCar);
+  [[-26,-6], [-26,6], [6,-26], [-8,-26], [-6,26], [24,22]].forEach(p => addTree(p[0], p[1]));
 
   const ZONES = [
-    { id: "home",    label: "🏠 Home & Upgrades", x: -14, z: -10, radius: 6.5 },
-    { id: "work",    label: "💼 Work & Office",   x: 14,  z: -10, radius: 6.5 },
-    { id: "stadium", label: "⚽ Stadium & Bet",   x: 14,  z: 10,  radius: 7.0 },
-    { id: "hotel",   label: "🏨 Hotel Lodge",     x: -14, z: 10,  radius: 6.5 },
-    { id: "church",  label: "⛪ Church",          x: 0,   z: -20, radius: 6.5 },
-    { id: "airport", label: "✈️ Airport",         x: 22,  z: 0,   radius: 6.5 }
+    { id: "home",    label: "🏠 Home • Build & Fixtures", x: -14, z: -12, radius: 7.5 },
+    { id: "work",    label: "💼 Workplace (Sit & Work)",  x: 14,  z: -12, radius: 7.5 },
+    { id: "stadium", label: "⚽ Betting House",           x: 14,  z: 12,  radius: 7.5 },
+    { id: "hotel",   label: "🏨 Hotel Lodge",             x: -14, z: 12,  radius: 7.5 },
+    { id: "church",  label: "⛪ Church",                  x: 0,   z: -22, radius: 7.0 },
+    { id: "airport", label: "✈️ Airport & Flights",       x: 28,  z: 0,   radius: 8.5 }
   ];
 
+  // ===================== CONTROLS & FREE CAMERA =====================
   function setMove(dir, val) { moveInput[dir] = val; }
+  function adjustZoom(delta) {
+    camZoom = Math.max(6, Math.min(34, camZoom + delta));
+  }
+  function toggleFreeCam() {
+    freeCam = !freeCam;
+    if (!freeCam) camPanOffset.set(0, 0, 0);
+    playSfx("click");
+    toast(freeCam ? "🎥 Free Cam ON: Use arrows/drag to check other houses!" : "🎯 Camera snapped back to you", "#7c3aed");
+    updateHUD();
+  }
+
+  // Touch drag to pan camera when in Free Cam or sleeping
+  let lastTouch = null;
+  canvas.addEventListener("pointerdown", e => { lastTouch = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener("pointermove", e => {
+    if (!lastTouch || (!freeCam && !isSleeping)) return;
+    const dx = e.clientX - lastTouch.x;
+    const dy = e.clientY - lastTouch.y;
+    camPanOffset.x -= dx * 0.06;
+    camPanOffset.z -= dy * 0.06;
+    lastTouch = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener("pointerup", () => lastTouch = null);
+
   window.addEventListener("keydown", e => {
     if (e.key === "ArrowUp" || e.key === "w") moveInput.up = true;
     if (e.key === "ArrowDown" || e.key === "s") moveInput.down = true;
@@ -664,6 +877,8 @@
 
   function toggleDrive() {
     if (state.carId === "none") { openModal("garage"); return; }
+    isSleeping = false; isSittingWork = false;
+    avatar.rotation.x = 0; avatar.position.y = 0;
     inCar = !inCar;
     avatar.visible = !inCar;
     if (!inCar) avatar.position.copy(carGroup.position).add(new THREE.Vector3(2.4, 0, 0));
@@ -676,13 +891,39 @@
     requestAnimationFrame(animate);
     clock += 0.08;
 
-    // Move NPCs & Traffic
-    npcs.forEach(n => {
-      n.position.x += n.userData.dir * n.userData.speed;
-      if (n.position.x > 26 || n.position.x < -26) n.userData.dir *= -1;
+    // Animate Builders at Home
+    builderNPCs.forEach(b => {
+      b.position.x = b.userData.baseX + Math.sin(clock * 0.8 + b.userData.phase) * 1.4;
     });
-    trafficCar.position.x += 0.14;
-    if (trafficCar.position.x > 52) trafficCar.position.x = -52;
+
+    // Plane takeoff animation
+    if (flightState.active) {
+      flightState.phase += 0.015;
+      planeGroup.position.z -= 0.45 + flightState.phase * 0.8;
+      if (flightState.phase > 0.6) planeGroup.position.y += 0.16;
+      camera.position.lerp(new THREE.Vector3(planeGroup.position.x + 12, planeGroup.position.y + 8, planeGroup.position.z + 16), 0.1);
+      camera.lookAt(planeGroup.position);
+
+      if (flightState.phase > 2.2) {
+        flightState.active = false;
+        const dest = flightState.dest;
+        const info = LOCATIONS[dest];
+        state.loc = dest;
+        scene.background = new THREE.Color(info.sky);
+        scene.fog.color = new THREE.Color(info.sky);
+        groundMat.color.setHex(info.ground);
+        roadMat.color.setHex(info.road);
+        rebuildCountryProps();
+        planeGroup.position.set(32, 0, 8);
+        avatar.visible = true;
+        avatar.position.set(0, 0, 4);
+        playSfx("win");
+        toast(`${info.flag} Landed in ${info.label}!`, "#2563eb");
+        updateHUD();
+      }
+      renderer.render(scene, camera);
+      return;
+    }
 
     const actor = inCar ? carGroup : avatar;
     const carObj = CARS.find(c => c.id === state.carId) || CARS[0];
@@ -694,11 +935,16 @@
     if (moveInput.left) dx -= 1;
     if (moveInput.right) dx += 1;
 
-    if (dx !== 0 || dz !== 0) {
+    if (freeCam || isSleeping) {
+      // Move camera only—character stays home sleeping!
+      camPanOffset.x += dx * 0.48;
+      camPanOffset.z += dz * 0.48;
+    } else if (dx !== 0 || dz !== 0) {
+      if (isSittingWork) { isSittingWork = false; avatar.position.y = 0; updateHUD(); }
       const len = Math.hypot(dx, dz);
       dx /= len; dz /= len;
-      actor.position.x = Math.max(-45, Math.min(45, actor.position.x + dx * speed));
-      actor.position.z = Math.max(-45, Math.min(45, actor.position.z + dz * speed));
+      actor.position.x = Math.max(-48, Math.min(48, actor.position.x + dx * speed));
+      actor.position.z = Math.max(-48, Math.min(48, actor.position.z + dz * speed));
       actor.rotation.y = Math.atan2(dx, dz);
       if (!inCar) {
         legL.rotation.x = Math.sin(clock * 2.5) * 0.5;
@@ -708,9 +954,11 @@
       legL.rotation.x = 0; legR.rotation.x = 0;
     }
 
-    const camTarget = new THREE.Vector3(actor.position.x, actor.position.y + (inCar ? 10 : 8), actor.position.z + (inCar ? 14 : 11));
+    const targetX = actor.position.x + camPanOffset.x;
+    const targetZ = actor.position.z + camPanOffset.z;
+    const camTarget = new THREE.Vector3(targetX, actor.position.y + camZoom * 0.85, targetZ + camZoom * 0.95);
     camera.position.lerp(camTarget, 0.12);
-    camera.lookAt(actor.position.x, actor.position.y + 1.5, actor.position.z);
+    camera.lookAt(targetX, 1.0, targetZ);
 
     let found = null;
     for (const z of ZONES) {
@@ -718,7 +966,7 @@
     }
     nearbyZone = found;
     const btn = document.getElementById("action-btn");
-    if (found) { btn.textContent = found.label; btn.style.display = "block"; }
+    if (found && !freeCam) { btn.textContent = found.label; btn.style.display = "block"; }
     else btn.style.display = "none";
 
     renderer.render(scene, camera);
@@ -745,145 +993,164 @@
     };
 
     if (id === "menu") {
-      setHead("🧭 KoloLife Menu", "Customize your avatar, jump to locations, or toggle sound.");
+      setHead("🧭 KoloLife Menu", "World controls, free camera, and avatar style.");
       body.innerHTML = `
         <div class="m-row">
-          <button class="m-btn" onclick="openModal('home')">🏠 My House</button>
-          <button class="m-btn green" onclick="openModal('garage')">🚗 Car Dealership</button>
+          <button class="m-btn" onclick="openModal('home')">🏠 Home & Build</button>
+          <button class="m-btn green" onclick="openModal('garage')">🚗 Cars</button>
         </div>
         <div class="m-row">
-          <button class="m-btn amber" onclick="openModal('stadium')">⚽ Bet & Stadium</button>
-          <button class="m-btn dark" onclick="openModal('airport')">✈️ Travel & Village</button>
+          <button class="m-btn amber" onclick="openModal('stadium')">⚽ Bet House</button>
+          <button class="m-btn dark" onclick="openModal('airport')">✈️ Airport & Travel</button>
         </div>
+        <button class="m-btn purple" onclick="toggleFreeCam();closeModal()">${freeCam ? '🎯 Snap Camera Back' : '🎥 Free Cam (Zoom Other Houses)'}</button>
         <button class="m-btn" onclick="openModal('avatar')">🎨 Customize Avatar</button>
         <div class="m-row">
           <button class="m-btn dark" onclick="nextDay()">⏭️ Next Day (${DAYS[state.dayIdx]})</button>
-          <button class="m-btn gray" onclick="toggleMute()">${state.muted ? "🔇 Unmute SFX" : "🔊 Mute SFX"}</button>
+          <button class="m-btn gray" onclick="toggleMute()">${state.muted ? "🔇 Unmute" : "🔊 Mute"}</button>
         </div>
-        <button class="m-btn red" onclick="resetGame()">🔄 Reset Save</button>
-      `;
-    } else if (id === "avatar") {
-      setHead("🎨 Avatar Style", "Pick your shirt color and skin tone.");
-      body.innerHTML = `
-        <div class="info-box"><b>Shirt Color</b></div>
-        <div class="swatch-row">
-          ${[0x2563eb, 0xdc2626, 0x16a34a, 0xf59e0b, 0x111827, 0x9333ea].map(c =>
-            `<div class="swatch" style="background:#${c.toString(16).padStart(6,'0')}" onclick="setShirt(${c})"></div>`
-          ).join("")}
-        </div>
-        <div class="info-box"><b>Skin Tone</b></div>
-        <div class="swatch-row">
-          ${[0x8d5524, 0xc68642, 0xe0ac69, 0x5c3317].map(c =>
-            `<div class="swatch" style="background:#${c.toString(16).padStart(6,'0')}" onclick="setSkin(${c})"></div>`
-          ).join("")}
-        </div>
-        <button class="m-btn" onclick="closeModal()">Done</button>
+        <button class="m-btn red" onclick="resetGame()">🔄 Reset Save (₦100,000)</button>
       `;
     } else if (id === "home") {
       const curr = HOUSES[state.houseIdx];
       const next = HOUSES[state.houseIdx + 1];
       setHead("🏠 " + curr.name, curr.desc);
       body.innerHTML = `
-        <div class="info-box">Current Residence: <b>${curr.name}</b></div>
-        <button class="m-btn green" onclick="restAtHome()">😴 Rest at Home (+40 Energy)</button>
-        ${next ? `<button class="m-btn amber" onclick="upgradeHouse()">🏗️ Upgrade to ${next.name} (₦${next.price.toLocaleString()})</button>` : `<div class="info-box">🎉 You own the top-tier Luxury Mansion!</div>`}
-        <button class="m-btn dark" onclick="openModal('garage')">🚗 Open Car Dealership</button>
+        <div class="info-box">Cash: <b>₦${state.money.toLocaleString()}</b> • Fixtures Installed: <b>${state.fixtures.length}</b></div>
+        <button class="m-btn purple" onclick="sleepAtHome()">${isSleeping ? '☀️ Wake Up' : '😴 Sleep in Bed (Camera stays free!)'}</button>
+        <button class="m-btn amber" onclick="callBuilders()">🏗️ ${state.buildersActive ? 'Send Builders Home' : 'Call Builders to Build Plot'}</button>
+        <button class="m-btn green" onclick="openModal('fixtures')">🛋️ Decorate & Buy Fixtures</button>
+        ${next ? `<button class="m-btn" onclick="upgradeHouse()">⬆️ Build ${next.name} (₦${next.price.toLocaleString()})</button>` : `<div class="info-box">🎉 Top-tier Luxury Mansion built!</div>`}
+        <button class="m-btn dark" onclick="openModal('garage')">🚗 Car Dealership</button>
+      `;
+    } else if (id === "fixtures") {
+      setHead("🛋️ Decorate & Fixtures", "Buy real 3D fixtures that appear right inside your roofless house.");
+      body.innerHTML = FIXTURES_LIST.map(fx => {
+        const owned = state.fixtures.includes(fx.id);
+        return `<button class="m-btn ${owned ? 'gray' : 'green'}" onclick="buyFixture('${fx.id}')">${owned ? '✅ Installed' : 'Buy'} ${fx.name} ${owned ? '' : `(₦${fx.price.toLocaleString()})`}</button>`;
+      }).join("") + `<button class="m-btn" onclick="openModal('home')">← Back to Home</button>`;
+    } else if (id === "work") {
+      const mult = LOCATIONS[state.loc].mult;
+      setHead("💼 Roofless Workplace", `Sit at your desk and work shifts in ${state.loc} (${mult}x pay).`);
+      body.innerHTML = `
+        <button class="m-btn purple" onclick="sitAtDesk()">🪑 ${isSittingWork ? 'Stand Up from Desk' : 'Sit Down at Desk'}</button>
+        <button class="m-btn green" onclick="doWork()">💻 Complete Work Shift (-25 Energy)</button>
+        ${state.money < 5000 ? `<button class="m-btn amber" onclick="emergencyHustle()">🧹 Quick Street Hustle (+₦3,500)</button>` : ""}
+      `;
+    } else if (id === "hotel") {
+      setHead("🏨 Roofless Hotel", "Rest in comfort.");
+      body.innerHTML = `
+        <button class="m-btn" onclick="bookHotel('std')">🛏️ Standard Room — ₦5,000 (+50 Energy)</button>
+        <button class="m-btn amber" onclick="bookHotel('vip')">👑 VIP Suite — ₦20,000 (100% Energy & Mood)</button>
+      `;
+    } else if (id === "stadium") {
+      setHead("⚽ Betting House", "Watch matches on the big screens and place bets.");
+      body.innerHTML = `
+        <div class="info-box">Your Cash: <b>₦${state.money.toLocaleString()}</b></div>
+        <input class="bet-input" id="bet-amount" type="number" min="1000" value="${Math.min(10000, Math.max(1000, state.money))}">
+        <button class="m-btn green" onclick="placeBet('safe')">Safe Pick (1.5x Odds)</button>
+        <button class="m-btn amber" onclick="placeBet('risky')">Risky Pick (3.0x Odds)</button>
+        <button class="m-btn red" onclick="placeBet('extreme')">Extreme Jackpot (6.0x Odds)</button>
+      `;
+    } else if (id === "airport") {
+      setHead("✈️ Lagos Airport & Flights", `Current Map: ${LOCATIONS[state.loc].flag} ${LOCATIONS[state.loc].label}. Board the plane to fly to another country map!`);
+      body.innerHTML = `
+        <button class="m-btn green" onclick="boardAndFly('Village')">🏡 Go to Village (₦5,000)</button>
+        <button class="m-btn" onclick="boardAndFly('City')">🇳🇬 Return to Lagos, Nigeria (Free)</button>
+        ${!state.hasPassport ? `<button class="m-btn amber" onclick="buyPassport()">📘 Get Passport (₦35,000)</button>` : `
+          <button class="m-btn dark" onclick="boardAndFly('London')">🇬🇧 Board Plane → London, UK (₦45,000)</button>
+          <button class="m-btn dark" onclick="boardAndFly('Dubai')">🇦🇪 Board Plane → Dubai, UAE (₦60,000)</button>
+          <button class="m-btn dark" onclick="boardAndFly('Jakarta')">🇮🇩 Board Plane → Jakarta, ID (₦50,000)</button>
+        `}
       `;
     } else if (id === "garage") {
-      setHead("🚗 Car Dealership", "Buy a real 3D car to drive faster across the map.");
+      setHead("🚗 Car Dealership", "Buy a 3D car to drive faster.");
       body.innerHTML = CARS.slice(1).map(c => {
         const owned = state.carId === c.id;
         return `<button class="m-btn ${owned ? 'green' : ''}" onclick="buyCar('${c.id}')">${owned ? '✅ Driving' : 'Buy'} ${c.name} (₦${c.price.toLocaleString()})</button>`;
       }).join("");
-    } else if (id === "work") {
-      const mult = LOCATIONS[state.loc].mult;
-      setHead("💼 Office & Work", `Work shifts in ${state.loc} (${mult}x pay rate).`);
-      body.innerHTML = `
-        <button class="m-btn green" onclick="doWork()">💻 Complete Work Shift (-25 Energy)</button>
-        ${state.money < 5000 ? `<button class="m-btn amber" onclick="emergencyHustle()">🧹 Quick Street Hustle (+₦3,500, -15 Energy)</button>` : ""}
-        <div class="info-box">Blessing bonus: <b>${state.blessed ? "Active (+25% pay!)" : "Not active (visit Church)"}</b></div>
-      `;
-    } else if (id === "hotel") {
-      setHead("🏨 Hotel Lodge", "Recharge your energy and mood in comfort.");
-      body.innerHTML = `
-        <button class="m-btn" onclick="bookHotel('std')">🛏️ Standard Room — ₦5,000 (+50 Energy)</button>
-        <button class="m-btn amber" onclick="bookHotel('vip')">👑 5-Star Suite — ₦20,000 (Full Energy & Mood)</button>
-      `;
     } else if (id === "church") {
-      const isSun = DAYS[state.dayIdx] === "Sun";
-      setHead("⛪ Community Church", isSun ? "Happy Sunday! Big blessing available today." : "Pray anytime or return Sunday for maximum bonus.");
+      setHead("⛪ Church", "Pray for a +25% work blessing.");
+      body.innerHTML = `<button class="m-btn green" onclick="attendChurch()">🙏 Attend Service (+Mood & Blessing)</button>`;
+    } else if (id === "avatar") {
+      setHead("🎨 Avatar Style", "Pick your shirt and skin color.");
       body.innerHTML = `
-        <button class="m-btn green" onclick="attendChurch()">🙏 Attend Service (+Mood & Work Blessing)</button>
-        <button class="m-btn amber" onclick="giveOffering()">💛 Give Offering (-₦2,000, 100% Mood)</button>
-      `;
-    } else if (id === "stadium") {
-      setHead("⚽ Stadium & High-Risk Betting", "WARNING: You can win big OR lose almost all your money if you aren't careful!");
-      body.innerHTML = `
-        <div class="info-box">Your Cash: <b>₦${state.money.toLocaleString()}</b>${state.money < 5000 ? " — ⚠️ Running broke!" : ""}</div>
-        <input class="bet-input" id="bet-amount" type="number" min="1000" value="${Math.min(10000, Math.max(1000, state.money))}" placeholder="Enter stake (₦)">
-        <div class="m-row">
-          <button class="m-btn gray" onclick="document.getElementById('bet-amount').value=Math.floor(state.money*0.5)">50% Cash</button>
-          <button class="m-btn red" onclick="document.getElementById('bet-amount').value=state.money">🔥 ALL IN</button>
-        </div>
-        <button class="m-btn green" onclick="placeBet('safe')">Safe Pick (1.5x Odds • High Win Chance)</button>
-        <button class="m-btn amber" onclick="placeBet('risky')">Risky Accumulator (3.0x Odds • Tough)</button>
-        <button class="m-btn red" onclick="placeBet('extreme')">Extreme Jackpot (6.0x Odds • Very Dangerous!)</button>
-      `;
-    } else if (id === "airport") {
-      setHead("✈️ Travel & Village", `Currently in ${LOCATIONS[state.loc].flag} ${state.loc}. Visit your village or fly abroad for higher pay.`);
-      body.innerHTML = `
-        <button class="m-btn green" onclick="travelTo('Village')">🏡 Go to Village (₦5,000 • 0.7x Pay)</button>
-        <button class="m-btn" onclick="travelTo('City')">🇳🇬 Return to City (Free • 1.0x Pay)</button>
-        ${!state.hasPassport ? `<button class="m-btn amber" onclick="buyPassport()">📘 Get Passport (₦35,000) to fly abroad</button>` : `
-          <button class="m-btn dark" onclick="travelTo('London')">🇬🇧 Fly to London (₦45,000 • 2.5x Pay)</button>
-          <button class="m-btn dark" onclick="travelTo('Dubai')">🇦🇪 Fly to Dubai (₦60,000 • 3.0x Pay)</button>
-          <button class="m-btn dark" onclick="travelTo('Jakarta')">🇮🇩 Fly to Jakarta (₦50,000 • 2.2x Pay)</button>
-        `}
+        <div class="info-box"><b>Shirt Color</b></div>
+        <div class="swatch-row">${[0x2563eb, 0xdc2626, 0x16a34a, 0xf59e0b, 0x111827].map(c => `<div class="swatch" style="background:#${c.toString(16).padStart(6,'0')}" onclick="setShirt(${c})"></div>`).join("")}</div>
+        <div class="info-box"><b>Skin Tone</b></div>
+        <div class="swatch-row">${[0x8d5524, 0xc68642, 0xe0ac69, 0x5c3317].map(c => `<div class="swatch" style="background:#${c.toString(16).padStart(6,'0')}" onclick="setSkin(${c})"></div>`).join("")}</div>
       `;
     }
 
     document.getElementById("modal-bg").classList.add("open");
   }
 
-  function setShirt(c) { state.shirtColor = c; shirtMat.color.setHex(c); save(); toast("Shirt updated!"); }
-  function setSkin(c) { state.skinColor = c; skinMat.color.setHex(c); save(); toast("Skin tone updated!"); }
-  function toggleMute() { state.muted = !state.muted; save(); openModal("menu"); }
-
-  function restAtHome() {
-    state.energy = Math.min(100, state.energy + 40);
-    state.mood = Math.min(100, state.mood + 10);
-    toast("😴 Rested at home! +40 Energy", "#16a34a");
+  function sleepAtHome() {
+    if (isSleeping) {
+      isSleeping = false;
+      avatar.rotation.x = 0; avatar.position.y = 0;
+      freeCam = false; camPanOffset.set(0, 0, 0);
+      toast("☀️ Woke up refreshed!");
+    } else {
+      isSleeping = true;
+      inCar = false; avatar.visible = true;
+      avatar.position.set(-16.8, 0.9, -15.8);
+      avatar.rotation.x = -Math.PI / 2;
+      state.energy = 100;
+      freeCam = true;
+      toast("😴 Sleeping in bed! Drag or use arrows to zoom around other houses.", "#7c3aed");
+    }
     updateHUD(); closeModal();
+  }
+
+  function callBuilders() {
+    state.buildersActive = !state.buildersActive;
+    rebuildHome();
+    playSfx("win");
+    toast(state.buildersActive ? "🏗️ Builders arrived at your plot!" : "Builders left for the day.", "#f59e0b");
+    updateHUD(); closeModal();
+  }
+
+  function buyFixture(id) {
+    if (state.fixtures.includes(id)) return toast("Already installed in your house!");
+    const fx = FIXTURES_LIST.find(x => x.id === id);
+    if (state.money < fx.price) return toast("Not enough cash!", "#dc2626");
+    state.money -= fx.price;
+    state.fixtures.push(id);
+    state.mood = Math.min(100, state.mood + 10);
+    rebuildHome();
+    playSfx("win");
+    toast(`✅ Installed ${fx.name}!`, "#16a34a");
+    updateHUD(); openModal("fixtures");
   }
 
   function upgradeHouse() {
     const next = HOUSES[state.houseIdx + 1];
-    if (!next) return;
-    if (state.money < next.price) return toast("Not enough cash!", "#dc2626");
+    if (!next || state.money < next.price) return toast("Not enough cash!", "#dc2626");
     state.money -= next.price;
     state.houseIdx++;
+    state.buildersActive = true;
     rebuildHome();
     playSfx("win");
-    toast(`🎉 Upgraded to ${next.name}!`, "#16a34a");
+    toast(`🏗️ Builders started your ${next.name}!`, "#16a34a");
     updateHUD(); closeModal();
   }
 
-  function buyCar(id) {
-    const c = CARS.find(x => x.id === id);
-    if (!c) return;
-    if (state.carId === id) return toast("Already driving this car!");
-    if (state.money < c.price) return toast("Not enough cash for this car!", "#dc2626");
-    state.money -= c.price;
-    state.carId = id;
-    syncCarModel();
-    carGroup.position.set(avatar.position.x + 2.5, 0, avatar.position.z);
-    playSfx("win");
-    toast(`🚗 Bought ${c.name}! Tap Drive to hop in!`, "#16a34a");
+  function sitAtDesk() {
+    isSittingWork = !isSittingWork;
+    if (isSittingWork) {
+      inCar = false; avatar.visible = true;
+      avatar.position.set(14, -0.25, -14.7);
+      avatar.rotation.y = Math.PI;
+      toast("🪑 Seated at your workplace desk!", "#2563eb");
+    } else {
+      avatar.position.y = 0;
+    }
     updateHUD(); closeModal();
   }
 
   function doWork() {
-    if (state.energy < 25) return toast("Too tired! Rest at home or Hotel.", "#dc2626");
+    if (state.energy < 25) return toast("Too tired! Sleep at home or Hotel.", "#dc2626");
     state.energy -= 25;
     let earned = Math.round((9000 + Math.random() * 6000) * LOCATIONS[state.loc].mult);
     if (state.blessed) earned = Math.round(earned * 1.25);
@@ -894,10 +1161,9 @@
   }
 
   function emergencyHustle() {
-    if (state.energy < 15) return toast("Too tired! Rest at home.", "#dc2626");
-    state.energy -= 15;
+    state.energy = Math.max(0, state.energy - 15);
     state.money += 3500;
-    toast("🧹 Hustled ₦3,500 to get back on your feet!", "#16a34a");
+    toast("🧹 Hustled +₦3,500!", "#16a34a");
     updateHUD(); closeModal();
   }
 
@@ -907,108 +1173,87 @@
     state.money -= cost;
     state.energy = tier === "vip" ? 100 : Math.min(100, state.energy + 50);
     state.mood = tier === "vip" ? 100 : Math.min(100, state.mood + 15);
-    toast(tier === "vip" ? "👑 5-Star Rest! Full Energy & Mood" : "🛏️ Rested! +50 Energy", "#16a34a");
+    toast("🏨 Rested at Hotel!", "#16a34a");
     updateHUD(); closeModal();
   }
 
   function attendChurch() {
-    state.mood = Math.min(100, state.mood + 30);
-    state.blessed = true;
-    playSfx("win");
-    toast("🙏 Blessed! +25% Work Pay bonus active", "#16a34a");
-    updateHUD(); closeModal();
-  }
-
-  function giveOffering() {
-    if (state.money < 2000) return toast("Need ₦2,000!", "#dc2626");
-    state.money -= 2000;
-    state.mood = 100;
-    state.blessed = true;
-    toast("💛 Offering given! Mood 100%", "#16a34a");
+    state.mood = 100; state.blessed = true;
+    playSfx("win"); toast("🙏 Blessed! +25% Work Pay", "#16a34a");
     updateHUD(); closeModal();
   }
 
   function placeBet(tier) {
     const stake = parseInt(document.getElementById("bet-amount").value, 10);
-    if (!stake || stake < 1000) return toast("Minimum bet is ₦1,000", "#dc2626");
-    if (stake > state.money) return toast("You don't have that much cash!", "#dc2626");
-
-    const cfg = tier === "safe" ? { winChance: 0.62, mult: 1.5 }
-              : tier === "risky" ? { winChance: 0.32, mult: 3.0 }
-              : { winChance: 0.14, mult: 6.0 };
-
+    if (!stake || stake < 1000 || stake > state.money) return toast("Invalid bet amount!", "#dc2626");
+    const cfg = tier === "safe" ? { c: 0.62, m: 1.5 } : tier === "risky" ? { c: 0.32, m: 3.0 } : { c: 0.14, m: 6.0 };
     state.money -= stake;
-    if (Math.random() < cfg.winChance) {
-      const payout = Math.round(stake * cfg.mult);
-      state.money += payout;
-      state.mood = Math.min(100, state.mood + 20);
-      playSfx("win");
-      toast(`🎉 WON ₦${payout.toLocaleString()}!`, "#16a34a");
+    if (Math.random() < cfg.c) {
+      const p = Math.round(stake * cfg.m);
+      state.money += p; playSfx("win"); toast(`🎉 WON ₦${p.toLocaleString()}!`, "#16a34a");
     } else {
-      state.mood = Math.max(0, state.mood - 25);
-      playSfx("lose");
-      toast(`💸 LOST ₦${stake.toLocaleString()}! Tough break.`, "#dc2626");
+      playSfx("lose"); toast(`💸 LOST ₦${stake.toLocaleString()}!`, "#dc2626");
     }
-    updateHUD();
-    openModal("stadium");
+    updateHUD(); openModal("stadium");
   }
 
   function buyPassport() {
-    if (state.money < 35000) return toast("Need ₦35,000 for Passport!", "#dc2626");
-    state.money -= 35000;
-    state.hasPassport = true;
-    playSfx("win");
-    toast("📘 Passport Approved! Flights unlocked", "#16a34a");
+    if (state.money < 35000) return toast("Need ₦35,000!", "#dc2626");
+    state.money -= 35000; state.hasPassport = true;
+    playSfx("win"); toast("📘 Passport approved!", "#16a34a");
     updateHUD(); openModal("airport");
   }
 
-  function travelTo(locName) {
-    const info = LOCATIONS[locName];
-    if (!info) return;
-    if (state.loc === locName) return toast("You are already here!", "#f59e0b");
+  function boardAndFly(dest) {
+    const info = LOCATIONS[dest];
+    if (state.loc === dest) return toast("You are already here!", "#f59e0b");
     if (state.money < info.cost) return toast(`Need ₦${info.cost.toLocaleString()}!`, "#dc2626");
     state.money -= info.cost;
-    state.loc = locName;
-    scene.background = new THREE.Color(info.sky);
-    scene.fog.color = new THREE.Color(info.sky);
-    groundMat.color.setHex(info.ground);
-    roadMat.color.setHex(info.road);
-    playSfx("win");
-    toast(`${info.flag} Arrived in ${locName}!`, "#2563eb");
+    closeModal();
+    inCar = false; avatar.visible = false; freeCam = false;
+    planeGroup.position.set(32, 0, 8);
+    flightState = { active: true, dest, phase: 0 };
+    toast(`🛫 Boarding plane to ${info.label}...`, "#2563eb");
+    updateHUD();
+  }
+
+  function buyCar(id) {
+    const c = CARS.find(x => x.id === id);
+    if (state.carId === id || state.money < c.price) return toast("Cannot buy car!", "#dc2626");
+    state.money -= c.price; state.carId = id;
+    syncCarModel();
+    carGroup.position.set(avatar.position.x + 2.5, 0, avatar.position.z);
+    playSfx("win"); toast(`🚗 Bought ${c.name}!`, "#16a34a");
     updateHUD(); closeModal();
   }
 
+  function setShirt(c) { state.shirtColor = c; shirtMat.color.setHex(c); save(); toast("Shirt updated!"); }
+  function setSkin(c) { state.skinColor = c; skinMat.color.setHex(c); save(); toast("Skin tone updated!"); }
+  function toggleMute() { state.muted = !state.muted; save(); openModal("menu"); }
   function nextDay() {
     state.dayIdx = (state.dayIdx + 1) % 7;
     state.energy = Math.min(100, state.energy + 25);
-    if (state.dayIdx === 0) {
-      const bill = 5000 + state.houseIdx * 8000;
-      state.money = Math.max(0, state.money - bill);
-      toast(`📅 New Week! Bills paid: -₦${bill.toLocaleString()}`, "#f59e0b");
-    } else {
-      toast(`📅 Now it's ${DAYS[state.dayIdx]}!`, "#2563eb");
-    }
+    toast(`📅 Now it's ${DAYS[state.dayIdx]}!`, "#2563eb");
     updateHUD(); closeModal();
   }
-
   function resetGame() {
-    localStorage.removeItem("kololife_3d_v1");
+    localStorage.removeItem("kololife_3d_v2");
     state = JSON.parse(JSON.stringify(defaultState));
-    inCar = false;
-    avatar.visible = true;
-    shirtMat.color.setHex(state.shirtColor);
-    skinMat.color.setHex(state.skinColor);
-    rebuildHome();
-    syncCarModel();
-    scene.background = new THREE.Color(LOCATIONS[state.loc].sky);
-    scene.fog.color = new THREE.Color(LOCATIONS[state.loc].sky);
-    groundMat.color.setHex(LOCATIONS[state.loc].ground);
-    roadMat.color.setHex(LOCATIONS[state.loc].road);
-    toast("Game Reset!", "#f59e0b");
+    inCar = false; isSleeping = false; isSittingWork = false; freeCam = false;
+    camPanOffset.set(0, 0, 0);
+    avatar.visible = true; avatar.rotation.x = 0; avatar.position.set(-14, 0, -9);
+    shirtMat.color.setHex(state.shirtColor); skinMat.color.setHex(state.skinColor);
+    rebuildHome(); rebuildCountryProps(); syncCarModel();
+    const info = LOCATIONS[state.loc];
+    scene.background = new THREE.Color(info.sky);
+    scene.fog.color = new THREE.Color(info.sky);
+    groundMat.color.setHex(info.ground); roadMat.color.setHex(info.road);
+    toast("Reset to ₦100,000!", "#f59e0b");
     updateHUD(); closeModal();
   }
 
   rebuildHome();
+  rebuildCountryProps();
   syncCarModel();
   updateHUD();
   animate();
